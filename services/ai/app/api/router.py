@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from ..config import settings
 from ..core.assistant import process_customer_query
+from ..core.models_manager import model_manager
 
 api_router = APIRouter()
 
@@ -15,6 +16,10 @@ class ChatProcessRequest(BaseModel):
 class ChatProcessResponse(BaseModel):
     success: bool
     data: dict
+
+
+class IntentPredictRequest(BaseModel):
+    text: str
 
 
 @api_router.get("/health")
@@ -58,3 +63,30 @@ async def process_chat(
                 "handoffTriggered": False,
             },
         )
+
+
+@api_router.get("/models/status")
+def get_models_status(
+    x_internal_service_key: str = Header(None, alias="X-Internal-Service-Key"),
+):
+    if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: Hanya backend internal yang berhak memanggil AI service.",
+        )
+    return {"success": True, "data": model_manager.get_all_status()}
+
+
+@api_router.post("/models/intent/predict")
+def predict_intent(
+    req: IntentPredictRequest,
+    x_internal_service_key: str = Header(None, alias="X-Internal-Service-Key"),
+):
+    if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: Hanya backend internal yang berhak memanggil AI service.",
+        )
+    result = model_manager.predict_intent(req.text)
+    return {"success": result.get("success", False), "data": result}
+

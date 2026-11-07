@@ -1,0 +1,28 @@
+{
+  "model_name": "intent_classifier",
+  "model_version": "1.0.0",
+  "task_type": "text_classification",
+  "training_status": "EXPERIMENTAL",
+  "dataset_reference": "intent_synthetic.csv",
+  "dataset_type": "synthetic_benchmark",
+  "training_date": "2026-11-07",
+  "target_column": "intent",
+  "feature_columns": [
+    "text"
+  ],
+  "preprocessing": [
+    "lowercase",
+    "slang_normalization",
+    "tfidf_1_2_gram"
+  ],
+  "algorithm": "LinearSVC",
+  "evaluation_metrics": {
+    "macro_f1": 0.9089,
+    "accuracy": 0.9083
+  },
+  "limitations": [
+    "Dilatih pada 600 sampel sintetis terkurasi; variasi dialek daerah belum terwakili.",
+    "Pesan ambigu atau majemuk disarankan fallback ke AI Assistant reasoning."
+  ],
+  "artifact_filename": "intent_classifier.joblib"
+}

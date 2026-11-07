@@ -73,6 +73,20 @@ export default function AdminInboxPage() {
     checkAuth();
   }, []);
 
+  // Polling chat masuk otomatis setiap 4 detik saat admin membuka tab live-chat
+  useEffect(() => {
+    if (activeTab !== "live-chat" || !currentUser) return;
+
+    const interval = setInterval(() => {
+      loadConversations();
+      if (selectedConvId) {
+        selectConversation(selectedConvId);
+      }
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [activeTab, currentUser, selectedConvId]);
+
   async function checkAuth() {
     try {
       const res = await fetch("/api/v1/auth/admin/me");

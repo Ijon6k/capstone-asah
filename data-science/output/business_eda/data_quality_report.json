@@ -1,0 +1,20 @@
+{
+  "total_rows": 33,
+  "total_columns": 12,
+  "missing_values": {
+    "service_id": 0,
+    "activity": 0,
+    "device_type": 0,
+    "service_type": 0,
+    "scheduled_time": 1,
+    "thermal_paste": 0,
+    "package_tier": 0,
+    "location_category": 0,
+    "delivery_fee_idr": 0,
+    "total_estimated_fee_idr": 0,
+    "service_notes": 0,
+    "status": 0
+  },
+  "duplicate_rows": 0,
+  "zero_pii_verified": true
+}

@@ -1,0 +1,32 @@
+{
+  "model_name": "sparepart_demand_model",
+  "model_version": "1.0.0",
+  "task_type": "regression_forecasting",
+  "training_status": "EXPERIMENTAL",
+  "dataset_reference": "sparepart_demand_synthetic.csv",
+  "dataset_type": "synthetic_inventory_demand",
+  "training_date": "2026-11-07",
+  "target_column": "weekly_consumption",
+  "feature_columns": [
+    "part_sku",
+    "sparepart_category",
+    "current_stock_level",
+    "lead_time_days",
+    "historical_consumption_4w"
+  ],
+  "preprocessing": [
+    "OneHotEncoder",
+    "StandardScaler"
+  ],
+  "algorithm": "GradientBoosting",
+  "evaluation_metrics": {
+    "mae_units": 3.191,
+    "rmse_units": 4.344,
+    "wape": 0.1574
+  },
+  "limitations": [
+    "Dilatih pada 5.747 sampel data log sintetis; lead time distributor riil dapat berfluktuasi.",
+    "Peramalan kebutuhan suku cadang bukan merupakan sistem manajemen order otomatis."
+  ],
+  "artifact_filename": "sparepart_demand_model.joblib"
+}

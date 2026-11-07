@@ -1,0 +1,59 @@
+{
+  "model_name": "intent_classifier",
+  "algorithm": "LinearSVC",
+  "macro_f1": 0.9089,
+  "accuracy": 0.9083,
+  "classification_report": {
+    "COMPLAINT": {
+      "precision": 0.9444444444444444,
+      "recall": 0.85,
+      "f1-score": 0.8947368421052632,
+      "support": 20.0
+    },
+    "GENERAL_FAQ": {
+      "precision": 0.8421052631578947,
+      "recall": 0.8,
+      "f1-score": 0.8205128205128205,
+      "support": 20.0
+    },
+    "HUMAN_HANDOFF": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1-score": 0.9743589743589743,
+      "support": 20.0
+    },
+    "INFO_SERVICE": {
+      "precision": 0.7916666666666666,
+      "recall": 0.95,
+      "f1-score": 0.8636363636363636,
+      "support": 20.0
+    },
+    "OUT_OF_SCOPE": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1-score": 0.9,
+      "support": 20.0
+    },
+    "TRACKING": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "accuracy": 0.9083333333333333,
+    "macro avg": {
+      "precision": 0.9130360623781676,
+      "recall": 0.9083333333333333,
+      "f1-score": 0.9088741667689036,
+      "support": 120.0
+    },
+    "weighted avg": {
+      "precision": 0.9130360623781677,
+      "recall": 0.9083333333333333,
+      "f1-score": 0.9088741667689035,
+      "support": 120.0
+    }
+  },
+  "dataset_size": 600,
+  "test_size": 120
+}

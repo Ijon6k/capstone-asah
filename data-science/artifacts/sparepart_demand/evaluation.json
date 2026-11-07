@@ -1,0 +1,18 @@
+{
+  "model_name": "sparepart_demand_model",
+  "algorithm": "GradientBoosting",
+  "mae_units": 3.191,
+  "rmse_units": 4.344,
+  "wape": 0.1574,
+  "per_category_mae": {
+    "Cooling Fans": 2.149,
+    "Keyboards & Display Panels": 1.688,
+    "Laptop Battery": 1.739,
+    "RAM Memory": 2.265,
+    "SSD Storage": 3.295,
+    "Thermal Pad & Putty": 4.178,
+    "Thermal Paste & Compound": 7.024
+  },
+  "dataset_size": 5747,
+  "test_size": 630
+}

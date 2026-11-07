@@ -57,6 +57,7 @@ import {
   getOperationalAnalytics,
   getModelsAndForecasts,
   getDurationModelStatus,
+  testIntentPrediction,
 } from "../controllers/analyticsController.ts";
 import { requireAdminAuth } from "../middleware/auth.ts";
 import { requireInternalKey } from "../middleware/internalAuth.ts";
@@ -139,6 +140,7 @@ apiRouter.put("/admin/settings", requireAdminAuth, updateSetting);
 apiRouter.get("/admin/analytics/operational", requireAdminAuth, getOperationalAnalytics);
 apiRouter.get("/admin/analytics/forecasts", requireAdminAuth, getModelsAndForecasts);
 apiRouter.get("/admin/analytics/duration", requireAdminAuth, getDurationModelStatus);
+apiRouter.post("/admin/analytics/intent/test", requireAdminAuth, testIntentPrediction);
 
 // 14. Terproteksi Keras: Internal AI Service Tools
 apiRouter.get("/internal/services/:serviceNumber", requireInternalKey, internalLookupService);

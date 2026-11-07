@@ -5,6 +5,7 @@ import httpx
 
 from ..config import settings
 from ..retrieval.knowledge import find_knowledge_answer, load_sop_markdown
+from .models_manager import model_manager
 
 
 def get_jakarta_date_offset(days_ahead: int = 0) -> str:
@@ -56,10 +57,11 @@ async def call_internal_faq(query_text: str) -> List[Dict[str, Any]]:
     return []
 
 
-async def try_llm_call(session_id: str, message: str) -> Optional[Dict[str, Any]]:
+async def try_llm_call(session_id: str, message: str, classified_intent: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """Mencoba memanggil OpenAI-compatible LLM API atau Google Gemini."""
     api_key = settings.LLM_API_KEY or settings.OPENAI_API_KEY
     base_url = settings.LLM_BASE_URL
+    resolved_intent = classified_intent or "LLM_GENERATED"
 
     system_instruction = (
         "Kamu adalah asisten resmi Codeva ServiceHub, pusat servis laptop profesional. "
@@ -112,7 +114,7 @@ async def try_llm_call(session_id: str, message: str) -> Optional[Dict[str, Any]
                             if reply_text:
                                 return {
                                     "reply": reply_text,
-                                    "intent": "LLM_GENERATED",
+                                    "intent": resolved_intent,
                                     "handoffTriggered": False,
                                 }
                     else:
@@ -147,7 +149,7 @@ async def try_llm_call(session_id: str, message: str) -> Optional[Dict[str, Any]
                         if reply_text:
                             return {
                                 "reply": reply_text,
-                                "intent": "LLM_GENERATED",
+                                "intent": resolved_intent,
                                 "handoffTriggered": False,
                             }
         except Exception as err:
@@ -166,8 +168,14 @@ async def process_customer_query(session_id: str, message: str) -> Dict[str, Any
     cleaned_msg = message.strip()
     lower_msg = cleaned_msg.lower()
 
+    # 0. Evaluasi Model Machine Learning Klasifikasi Intent (intent_classifier.joblib)
+    ml_intent = "GENERAL_FAQ"
+    intent_eval = model_manager.predict_intent(cleaned_msg)
+    if intent_eval.get("success"):
+        ml_intent = intent_eval.get("intent", "GENERAL_FAQ")
+
     # 1. Pemicu Handoff Admin Manusia
-    if lower_msg in ["0", "admin", "bantuan", "cs"] or any(
+    if lower_msg in ["0", "admin", "bantuan", "cs"] or ml_intent == "HUMAN_HANDOFF" or any(
         k in lower_msg for k in ["bicara admin", "operator", "orang", "staf", "ngobrol langsung", "hubungkan"]
     ):
         return {
@@ -306,7 +314,7 @@ async def process_customer_query(session_id: str, message: str) -> Dict[str, Any
             }
 
     # 4. Coba panggil LLM jika API key tersedia
-    llm_result = await try_llm_call(session_id, cleaned_msg)
+    llm_result = await try_llm_call(session_id, cleaned_msg, classified_intent=ml_intent)
     if llm_result:
         return llm_result
 
