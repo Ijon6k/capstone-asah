@@ -1,0 +1,44 @@
+# ==============================================================================
+# Codeva ServiceHub — Reverse Proxy Caddyfile
+# Mengamankan ingress publik, memblokir endpoint internal, dan meneruskan rute
+# ==============================================================================
+
+:80 {
+    # Logging JSON terstruktur
+    log {
+        output stdout
+        format json
+    }
+
+    # Header keamanan standar
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # KEAMANAN: Blokir seluruh akses publik ke endpoint internal API
+    handle /api/v1/internal/* {
+        respond "Access Denied: Internal Service Endpoint" 403
+    }
+
+    # Proxy rute API publik ke backend Express
+    handle /api/v1/* {
+        reverse_proxy codeva_api:4000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Proxy rute web publik & aset statis ke frontend Next.js
+    handle /* {
+        reverse_proxy codeva_web:3000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

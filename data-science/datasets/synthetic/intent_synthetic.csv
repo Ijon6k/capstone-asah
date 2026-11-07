@@ -1,0 +1,601 @@
+text,intent
+Cara merawat kucing persia yang bulunya rontok,OUT_OF_SCOPE
+Tolong buatkan pantun jenaka empat baris,OUT_OF_SCOPE
+Apakah melayani pelanggan dari luar kota via ekspedisi JNE atau J&T?,GENERAL_FAQ
+Apa saja keuntungan dan promo member Codeva?,GENERAL_FAQ
+Saya mau chat langsung dengan teknisi yang pegang laptop saya,HUMAN_HANDOFF
+Apakah ada potongan harga khusus mahasiswa Gunadarma?,GENERAL_FAQ
+Servis laptop MSI nomor nota SRV-2026-0057 sudah beres belum?,TRACKING
+Keyboard beberapa tombol tidak merespon setelah servis pembersihan,COMPLAINT
+Berapa lama batas waktu respon admin saat jam kerja?,GENERAL_FAQ
+Admin tolong ambil alih percakapan ini,HUMAN_HANDOFF
+Berapa biaya servis speaker laptop yang suaranya kresek-kresek?,INFO_SERVICE
+Tolong ganti rugi layar laptop saya yang retak di pojok,COMPLAINT
+Cara membuat kue bolu pandan kukus yang lembut,OUT_OF_SCOPE
+Bagaimana cara mengecek poin member yang sudah terkumpul?,GENERAL_FAQ
+Saya minta pertanggungjawaban teknisi yang membongkar laptop saya,COMPLAINT
+Apakah unit SRV-2026-0269 sudah dikemas rapi untuk diambil?,TRACKING
+Patokan gerbang samping kampus E Gunadarma sebelah mana?,GENERAL_FAQ
+Saya butuh berbicara langsung mengenai komplain saya,HUMAN_HANDOFF
+Rekomendasi merk sepatu lari yang empuk untuk pemula,OUT_OF_SCOPE
+Bisa alihkan saya ke admin cabang Kelapa Dua?,HUMAN_HANDOFF
+Siapa pencipta karakter kartun Mickey Mouse?,OUT_OF_SCOPE
+Berapa lama garansi untuk pemasangan sparepart baru?,GENERAL_FAQ
+Tolong minta admin konter buka chat ini,HUMAN_HANDOFF
+Berapa nomor WhatsApp bot pelacak status servis?,GENERAL_FAQ
+Port HDMI tidak mengeluarkan gambar ke monitor eksternal,COMPLAINT
+Berapa hari batas maksimal pengambilan unit yang sudah selesai?,GENERAL_FAQ
+Bagaimana cara kerja fotosintesis pada daun tumbuhan?,OUT_OF_SCOPE
+Saya mau bicara tatap muka atau video call dengan admin,HUMAN_HANDOFF
+Kipas pendingin tidak berputar sama sekali saat laptop dinyalakan,COMPLAINT
+Ada paket deep cleaning plus instal ulang Windows?,INFO_SERVICE
+Bisa telepon saya sekarang? Saya mau bicara langsung,HUMAN_HANDOFF
+Saya kecewa karena teknisi tidak konfirmasi sebelum ganti part,COMPLAINT
+Hubungkan ke admin sekarang,HUMAN_HANDOFF
+Pelayanan home service datang terlambat 2 jam tanpa pemberitahuan,COMPLAINT
+Bisa tambah slot SSD kedua untuk laptop MSI Bravo 15?,INFO_SERVICE
+Sambungkan saya ke pihak manajemen toko,HUMAN_HANDOFF
+Sambungkan ke customer relation Codeva,HUMAN_HANDOFF
+Bisa request invoice cetak ukuran thermal 80mm dan ukuran A4?,GENERAL_FAQ
+Apakah melayani servis laptop di hari libur cuti bersama?,GENERAL_FAQ
+Bisa pasang thermal paste Arctic MX-4 untuk laptop kantor?,INFO_SERVICE
+Tolong cek nota servis SRV-2026-0091,TRACKING
+Bagaimana cara pembayaran lewat QRIS toko?,GENERAL_FAQ
+Berapa biaya instalasi antivirus dan software office original?,INFO_SERVICE
+Bagaimana cara daftar menjadi member Codeva Universal Pass?,GENERAL_FAQ
+Driver audio hilang dan suara laptop tidak keluar sama sekali,COMPLAINT
+Cek servis laptop Macbook SRV-2026-0052,TRACKING
+Apakah pengerjaan laptop kantor SRV-2026-0105 bisa dipercepat?,TRACKING
+Bisa hubungkan saya dengan bagian pengadaan sparepart?,HUMAN_HANDOFF
+Halo staf Codeva tolong balas chat ini secara manual,HUMAN_HANDOFF
+Bisa ngomong langsung sama mas teknisinya?,HUMAN_HANDOFF
+Apakah menyediakan nota bertanda tangan dan stempel basah?,GENERAL_FAQ
+Webcam tidak terdeteksi di Device Manager sehabis perbaikan,COMPLAINT
+Jam operasional teknisi on-site mulai jam berapa?,GENERAL_FAQ
+Laptop tidak bisa masuk ke BIOS setelah teknisi utak-atik kemarin,COMPLAINT
+Status pengerjaan SRV-2026-0243 masih menunggu teknisi ya?,TRACKING
+Data pribadi saya di drive D hilang padahal pesan jangan diformat,COMPLAINT
+Apakah melayani pembayaran transfer bank BCA atau Mandiri?,GENERAL_FAQ
+Pengerjaan terburu-buru sehingga banyak baut tidak terpasang lengkap,COMPLAINT
+Ada jasa optimasi airflow casing laptop gaming?,INFO_SERVICE
+Sambungkan ke customer service officer,HUMAN_HANDOFF
+Saya ingin berbicara dengan manusia bukan pesan otomatis,HUMAN_HANDOFF
+Cara menghilangkan bau sepatu tanpa dicuci,OUT_OF_SCOPE
+Bisa minta nomor resi pengiriman balik unit servis SRV-2026-0278?,TRACKING
+Tolong admin manusia respon secepatnya,HUMAN_HANDOFF
+Berapa skor pertandingan sepak bola semalam?,OUT_OF_SCOPE
+Kapan perkiraan selesai untuk tiket servis SRV-2026-0205?,TRACKING
+Ada jasa migrasi data dari HDD lama ke SSD baru?,INFO_SERVICE
+Sambungkan ke nomor telepon workshop sekarang,HUMAN_HANDOFF
+Cek perkembangan servis laptop HP SRV-2026-0112,TRACKING
+Tolong terjemahkan kalimat ini ke dalam bahasa Jepang,OUT_OF_SCOPE
+Cara membersihkan layar TV LED tanpa tergores,OUT_OF_SCOPE
+Apa perbedaan ikan air tawar dan ikan air laut?,OUT_OF_SCOPE
+Berapa kecepatan cahaya dalam ruang hampa?,OUT_OF_SCOPE
+Bagaimana proses metamorfosis ulat menjadi kupu-kupu?,OUT_OF_SCOPE
+Tolong hubungi saya balik via panggilan WhatsApp,HUMAN_HANDOFF
+Bisa datang langsung ke toko tanpa janjian terlebih dahulu?,GENERAL_FAQ
+Nomor rekening resmi Codeva atas nama siapa ya?,GENERAL_FAQ
+"Teknisi tidak hati-hati, ada lecet baru di casing atas laptop saya",COMPLAINT
+Kenapa nota pembayaran servis tidak dikirimkan ke nomor WhatsApp saya?,COMPLAINT
+Baut casing laptop saya hilang dua setelah diambil dari toko,COMPLAINT
+Cek servisan laptop nomor SRV-2026-0131,TRACKING
+Apakah menerima upgrade wifi card ke Wifi 6E?,INFO_SERVICE
+Status pengerjaan SRV-2026-0201 masih dalam antrean atau sudah dikerjakan?,TRACKING
+Tips interview kerja agar lolos di perusahaan multinasional,OUT_OF_SCOPE
+Siapa pendiri perusahaan teknologi Apple?,OUT_OF_SCOPE
+Berapa biaya repaste laptop Asus ZenBook duo screen?,INFO_SERVICE
+Servis thermal paste pakai merek apa ya?,INFO_SERVICE
+Sudah seminggu komplain tapi status unit masih tidak jelas,COMPLAINT
+Bisa minta stempel lunas pada invoice servis?,GENERAL_FAQ
+Apakah ada program referral jika mengajak teman servis di Codeva?,GENERAL_FAQ
+Komplain saya diabaikan di chat dari tadi pagi,COMPLAINT
+Tolong forward chat saya ke admin yang sedang bertugas,HUMAN_HANDOFF
+Apakah ada tempat parkir motor dan mobil di workshop Codeva?,GENERAL_FAQ
+Berapa biaya perbaikan tombol power laptop yang mendem?,INFO_SERVICE
+Apakah Codeva menyediakan layanan emergency servis malam hari?,GENERAL_FAQ
+Berapa kontak admin yang bisa dihubungi untuk kerja sama perusahaan?,GENERAL_FAQ
+Kapan saya bisa mengambil laptop dengan nota SRV-2026-0235?,TRACKING
+Rekomendasi buku novel fiksi ilmiah terbaik,OUT_OF_SCOPE
+Cek update servis SRV-2026-0308 hari ini,TRACKING
+Bagaimana cara membatalkan jadwal servis home service?,GENERAL_FAQ
+Berapa jumlah provinsi di Indonesia saat ini?,OUT_OF_SCOPE
+Apakah ada biaya transportasi tambahan untuk layanan panggilan ke rumah?,GENERAL_FAQ
+Status pengerjaan nomor tiket SRV-2026-0065 kok belum berubah ya?,TRACKING
+Apakah garansi servis berlaku di semua cabang?,GENERAL_FAQ
+Saya butuh arahan langsung dari orang bukan auto-bot,HUMAN_HANDOFF
+Apakah unit SRV-2026-0096 sudah selesai di-burn test Furmark?,TRACKING
+Tolong cek progres servis laptop Lenovo Yoga SRV-2026-0193,TRACKING
+Mau cek status servis laptop saya nomor SRV-2026-0042,TRACKING
+Apakah pembersihan jamur pada unit SRV-2026-0168 sudah bersih?,TRACKING
+Siapa nama raja Inggris yang bertahta saat ini?,OUT_OF_SCOPE
+Operator tolong alihkan percakapan ke tim teknis,HUMAN_HANDOFF
+Apa benua terkecil di dunia?,OUT_OF_SCOPE
+Laptop saya makin panas setelah diservis kemarin,COMPLAINT
+Workshop Codeva buka sampai jam berapa di akhir pekan?,GENERAL_FAQ
+Apakah servis ganti baterai SRV-2026-0077 sudah beres?,TRACKING
+Berapa lama pengerjaan ganti pasta pendingin laptop standar?,INFO_SERVICE
+Berapa harga ganti layar LCD 144Hz untuk laptop gaming Lenovo Legion?,INFO_SERVICE
+Apakah garansi servis SRV-2026-0109 masih berlaku aktif?,TRACKING
+Saya mau konsultasi khusus langsung dengan kepala teknisi,HUMAN_HANDOFF
+Berapa estimasi biaya ganti port charger Type C laptop HP?,INFO_SERVICE
+Apakah harus bawa nota fisik saat mengambil laptop?,GENERAL_FAQ
+Kecepatan kipas mentok 100 persen terus tidak mau turun suaranya bising,COMPLAINT
+Apakah ada garansi setelah ganti layar LCD di Codeva?,INFO_SERVICE
+Status pengerjaan SRV-2026-0301 apakah menunggu konfirmasi biaya?,TRACKING
+Cek tracking servis Asus TUF SRV-2026-0099,TRACKING
+Laptop blue screen WHEA UNCORRECTABLE ERROR terus setelah diservis,COMPLAINT
+Berapa harga pasta pendingin Honeywell 7950 paket Starter?,INFO_SERVICE
+Laptop panas berlebih sampai melepuh tangan saat dipakai mengetik,COMPLAINT
+Bisa minta foto hasil pengerjaan unit SRV-2026-0226?,TRACKING
+Cek status tiket perbaikan layar SRV-2026-0231,TRACKING
+Rekomendasi makanan khas Sunda yang enak di Bandung,OUT_OF_SCOPE
+Apakah ada biaya parkir di depan outlet Codeva?,GENERAL_FAQ
+Masa garansi servis dihitung sejak tanggal selesai atau tanggal unit diambil?,GENERAL_FAQ
+Bisa alihkan pembicaraan ini ke PIC toko?,HUMAN_HANDOFF
+Apakah melayani servis di luar jam operasional dengan janjian khusus?,GENERAL_FAQ
+Apakah toko buka dari pagi jam 9?,GENERAL_FAQ
+Apakah nota pembayaran bisa diterbitkan dalam bentuk invoice PDF resmi?,GENERAL_FAQ
+Tolong buatkan caption Instagram tentang keindahan senja,OUT_OF_SCOPE
+Siapa presiden Amerika Serikat sekarang?,OUT_OF_SCOPE
+Layanan pelanggan sangat buruk dalam menangani keluhan darurat,COMPLAINT
+Bagaimana cara mengumpulkan poin Codeva Universal Pass?,GENERAL_FAQ
+Apakah bisa request merk thermal paste Noctua NT-H2?,INFO_SERVICE
+Bisa titip laptop beberapa hari sebelum jadwal pengerjaan servis?,GENERAL_FAQ
+Minta kontak teknisi yang mengerjakan unit saya dong,HUMAN_HANDOFF
+Status nota servis SRV-2026-0184 apakah sudah close ticket?,TRACKING
+Tolong sambungkan ke teknisi on-site yang bertugas,HUMAN_HANDOFF
+Berapa lama waktu penerbangan dari Jakarta ke Tokyo?,OUT_OF_SCOPE
+Thermal putty meleleh ke slot RAM dan bikin laptop hang,COMPLAINT
+Berapa biaya repasta Helios V2 untuk laptop Asus TUF?,INFO_SERVICE
+Apakah unit saya SRV-2026-0238 sudah bisa dibayar dan diambil?,TRACKING
+Suara speaker laptop pecah sebelah sehabis dibongkar teknisi,COMPLAINT
+Tolong cek apakah unit SRV-2026-0288 sudah Ready for Pickup?,TRACKING
+Status pengerjaan instalasi SSD SRV-2026-0248,TRACKING
+Tips menjaga kesehatan gigi dan gusi anak,OUT_OF_SCOPE
+Kapan laptop saya nomor tanda terima SRV-2026-0155 bisa diambil?,TRACKING
+Berapa biaya ganti web camera laptop yang buram atau rusak?,INFO_SERVICE
+Tolong tracking pengerjaan SRV-2026-0166 dong kak,TRACKING
+Berapa estimasi ganti kabel fleksibel layar laptop Asus?,INFO_SERVICE
+Metode pembayaran di Codeva bisa pakai apa saja?,GENERAL_FAQ
+Bisa cek status nota servis SRV-2026-0039?,TRACKING
+Admin whatsapp sangat tidak sopan saat membalas keluhan pelanggan,COMPLAINT
+Apakah penggantian pasta pendingin unit SRV-2026-0314 sudah selesai?,TRACKING
+Berapa estimasi biaya ganti touchpad laptop Acer Swift?,INFO_SERVICE
+Baut engsel dipasang miring sampai casing bawah retak,COMPLAINT
+Apakah menerima servis monitor komputer PC?,INFO_SERVICE
+Tolong matikan bot ini dan hadirkan staf manusia,HUMAN_HANDOFF
+Bisa minta rincian syarat dan ketentuan layanan garansi Codeva?,GENERAL_FAQ
+Workshop Codeva berdiri sejak tahun berapa?,GENERAL_FAQ
+Operator tolong handle tiket saya,HUMAN_HANDOFF
+Apakah toko buka saat jam istirahat siang salat Jumat?,GENERAL_FAQ
+Bisa alihkan ke teknisi perbaikan motherboard?,HUMAN_HANDOFF
+Tolong buatkan puisi tentang bunga mawar,OUT_OF_SCOPE
+Apakah unit Lenovo saya SRV-2026-0210 sudah selesai repasta?,TRACKING
+Laptop freeze total saat dicolok charger,COMPLAINT
+Cek status laptop Axioo SRV-2026-0124,TRACKING
+Cek nota dinas kantor SRV-2026-0128,TRACKING
+Admin tolong ambil alih ada hal yang mau saya tanyakan langsung,HUMAN_HANDOFF
+Lokasi workshop persisnya patokannya apa ya kak?,GENERAL_FAQ
+Karet tatakan bawah laptop hilang satu sehabis pembersihan,COMPLAINT
+Lirik lagu Bohemian Rhapsody Queen,OUT_OF_SCOPE
+Apakah perbaikan port USB laptop SRV-2026-0045 sudah berhasil?,TRACKING
+Berapa biaya perbaikan speaker laptop yang suaranya pecah?,INFO_SERVICE
+Berapa biaya instal ulang driver VGA Nvidia RTX 3050?,INFO_SERVICE
+Thermal pad tidak dipasang dengan benar sehingga suhu VRAM melonjak,COMPLAINT
+Apakah running test untuk SRV-2026-0284 sudah keluar hasil suhunya?,TRACKING
+Operator tolong respon,HUMAN_HANDOFF
+Apa perbedaan teh hijau dan teh hitam?,OUT_OF_SCOPE
+Admin lambat sekali membalas komplain kerusakan unit saya,COMPLAINT
+Tolong konfirmasi apakah servis SRV-2026-0189 sudah masuk tahap running test?,TRACKING
+Bagaimana cara membuat website menggunakan React?,OUT_OF_SCOPE
+Berapa lama masa garansi layanan repaste thermal paste?,GENERAL_FAQ
+Rekomendasi tempat makan bakso enak di Malang,OUT_OF_SCOPE
+Apakah hari Minggu outlet Codeva buka?,GENERAL_FAQ
+Saya butuh berbicara dengan operator sekarang juga,HUMAN_HANDOFF
+Bisakah saya menunggu di toko selama laptop dibersihkan?,GENERAL_FAQ
+Pengerjaan deep cleaning laptop berapa hari ya kak?,INFO_SERVICE
+Apakah Codeva memiliki website resmi untuk cek profil perusahaan?,GENERAL_FAQ
+Toko buka jam berapa sampai jam berapa?,GENERAL_FAQ
+Tolong sambungkan saya dengan PIC servis,HUMAN_HANDOFF
+Terima perbaikan trackpad laptop yang macet atau tidak responsif?,INFO_SERVICE
+Ada stok baterai original Dell Latitude 5401?,INFO_SERVICE
+Apa penyebab terjadinya gempa bumi vulkanik?,OUT_OF_SCOPE
+Progres servis nomor SRV-2026-0256 sudah sampai mana ya?,TRACKING
+Apakah bisa verifikasi pengambilan unit cukup dengan nomor WhatsApp?,GENERAL_FAQ
+Cuaca hari ini di Jakarta cerah atau hujan?,OUT_OF_SCOPE
+Status servis laptop Asus ROG SRV-2026-0186,TRACKING
+Tips cara menabung untuk membeli rumah pertama,OUT_OF_SCOPE
+Berapa harga baterai laptop HP Pavilion Gaming 15?,INFO_SERVICE
+Apakah menerima servis laptop Lenovo Yoga layar sentuh?,INFO_SERVICE
+Cek progress servis laptop ThinkPad SRV-2026-0179,TRACKING
+Bisa bersihkan debu heatsink yang tersumbat di laptop MSI?,INFO_SERVICE
+Tolong cek status garansi ulang nota SRV-2026-0085,TRACKING
+Saya mau komplain ke pemilik toko atas kerjaan teknisi yang ceroboh,COMPLAINT
+Bisa atasi laptop yang sering freeze saat render video?,INFO_SERVICE
+Bisa upgrade storage SSD 1TB untuk laptop Dell Vostro?,INFO_SERVICE
+Siapa pelukis lukisan Mona Lisa?,OUT_OF_SCOPE
+Status servis nomor SRV-2026-0036 apa sekarang?,TRACKING
+Hubungkan saya dengan admin shift sore,HUMAN_HANDOFF
+Suhu GPU tembus 90 derajat saat main game ringan,COMPLAINT
+Sudah komplain dari kemarin tapi belum ada solusi konkret,COMPLAINT
+Saya komplain karena unit saya dipinjamkan teknisi lain tanpa izin,COMPLAINT
+Berapa selisih harga pasta Maxtor CTG8 dengan Grizzly Kryonaut?,INFO_SERVICE
+Operator tolong sambungkan ke staf layanan,HUMAN_HANDOFF
+Berapa biaya servis laptop yang kena tumpahan kopi?,INFO_SERVICE
+Cek tracking nota perbaikan SRV-2026-0241,TRACKING
+Klaim garansi servis susah sekali dan dilempar-lempar,COMPLAINT
+Status laptop HP Pavilion SRV-2026-0115 sudah sampai tahap apa?,TRACKING
+Bisa upgrade RAM laptop Lenovo Ideapad 3 ke 16GB tidak?,INFO_SERVICE
+Bisa panggilkan teknisi yang lagi senggang di toko?,HUMAN_HANDOFF
+Bagaimana cara mengedit video di aplikasi CapCut?,OUT_OF_SCOPE
+Cara mengatasi sakit kepala sebelah,OUT_OF_SCOPE
+Cek tracking servis laptop gaming Acer Nitro SRV-2026-0174,TRACKING
+Bisa bantu reset password BIOS laptop Lenovo ThinkPad?,INFO_SERVICE
+Apakah laptop saya SRV-2026-0291 siap dipickup sebelum maghrib?,TRACKING
+Status perbaikan laptop Asus Vivobook SRV-2026-0208,TRACKING
+Pasta pendingin blepotan keluar heatsink sampai kena komponen lain,COMPLAINT
+Bisa disambungkan dengan teknisi software Codeva?,HUMAN_HANDOFF
+Apakah Codeva melayani servis panggilan ke kantor atau rumah?,GENERAL_FAQ
+Berapa biaya ganti pasta pendingin Thermalright TF-8?,INFO_SERVICE
+Siapa penemu telepon genggam pertama di dunia?,OUT_OF_SCOPE
+Berapa harga pasta pendingin Grizzly Duronaut di Codeva?,INFO_SERVICE
+Apakah buka saat tanggal merah dan libur nasional?,GENERAL_FAQ
+"Laptop saya cepat panas saat main game, solusinya repasta atau apa?",INFO_SERVICE
+Berapa banyak gigi susu pada anak kecil?,OUT_OF_SCOPE
+Cara menghilangkan bekas lem stiker di kaca jendela,OUT_OF_SCOPE
+Berapa kedalaman palung Mariana di samudera pasifik?,OUT_OF_SCOPE
+Apakah menjual pasta thermal suntikan eceran?,INFO_SERVICE
+Saya merasa dibohongi mengenai merek pasta yang digunakan,COMPLAINT
+Tolong info status servis SRV-2026-0138 kak,TRACKING
+Bagaimana cara cek keaslian segel garansi servis Codeva?,GENERAL_FAQ
+Kapan unit laptop saya SRV-2026-0149 bisa diantar kurir ke rumah?,TRACKING
+Bisa bersihkan debu kipas laptop tanpa ganti pasta?,INFO_SERVICE
+Siapa penemu bahasa pemrograman Python?,OUT_OF_SCOPE
+Status tiket SRV-2026-0118 sekarang bagaimana ya?,TRACKING
+Apa perbedaan motor matic injeksi dan karburator?,OUT_OF_SCOPE
+Berapa nomor telepon customer care resmi yang bisa dihubungi?,GENERAL_FAQ
+Ada stok keyboard pengganti untuk Acer Nitro 5?,INFO_SERVICE
+Berapa estimasi biaya ganti thermal pad laptop Acer Predator?,INFO_SERVICE
+Lampu indikator keyboard backlit mati sebelah,COMPLAINT
+Bagaimana cara melatih anjing agar tidak buang air sembarangan?,OUT_OF_SCOPE
+Apakah unit SRV-2026-0215 sudah masuk antrean teknisi meja satu?,TRACKING
+Saya ingin berbicara dengan penanggung jawab garansi,HUMAN_HANDOFF
+Kipas laptop bunyi dengung keras sekali sehabis ganti pasta pendingin,COMPLAINT
+Tolong sambungkan ke customer service sekarang,HUMAN_HANDOFF
+Apakah buka sampai malam di hari kerja?,GENERAL_FAQ
+Konektor keyboard di motherboard sepertinya rusak karena ditekan paksa,COMPLAINT
+Bagaimana cara menata kamar tidur sempit agar terlihat luas?,OUT_OF_SCOPE
+Status tracking nota SRV-2026-0267 apakah sudah selesai dirakit?,TRACKING
+Apakah pesanan suku cadang untuk SRV-2026-0281 sudah sampai di toko?,TRACKING
+Servis laptop di sini membuat waktu kerja saya terbuang sia-sia,COMPLAINT
+Siapa pencipta lagu kebangsaan Indonesia Raya?,OUT_OF_SCOPE
+Kabel antena bluetooth lepas sehingga mouse wireless tidak nyambung,COMPLAINT
+Apakah ada jasa backup data hardisk sebelum instal ulang?,INFO_SERVICE
+Apakah garansi hangus jika segel toko rusak atau robek?,GENERAL_FAQ
+Bisa bicara dengan admin booking jadwal?,HUMAN_HANDOFF
+Saya butuh penjelasan langsung dari teknisi pemeriksa,HUMAN_HANDOFF
+Apakah sparepart keyboard untuk tiket SRV-2026-0222 sudah datang?,TRACKING
+Apakah menerima transfer antarbank tanpa biaya admin?,GENERAL_FAQ
+Apakah menyediakan layanan antar jemput unit servis?,GENERAL_FAQ
+Tips mengatasi grogi saat berbicara di depan umum,OUT_OF_SCOPE
+Bisa ganti pasta termal Thermalright TFX di sini?,INFO_SERVICE
+Bagaimana cara mengetahui teknisi yang akan menangani laptop saya?,GENERAL_FAQ
+Saya minta retur biaya karena laptop tetap tidak bisa dipakai kerja,COMPLAINT
+Apakah tersedia colokan listrik di ruang tunggu pelanggan?,GENERAL_FAQ
+Cara merawat jaket kulit asli agar tidak mengelupas,OUT_OF_SCOPE
+Software penting kantor saya terhapus saat teknisi instal ulang,COMPLAINT
+Baterai kembung tidak diinfokan saat teknisi bongkar unit,COMPLAINT
+Tolong oper percakapan ini ke customer service,HUMAN_HANDOFF
+Admin aktif tolong balas pesan saya,HUMAN_HANDOFF
+Cek progress pengerjaan SRV-2026-0101 dong min,TRACKING
+Tolong panggilkan staf admin yang online,HUMAN_HANDOFF
+Hasil kerja sangat kasar dan tidak higienis banyak sidik jari berminyak,COMPLAINT
+Bisa bayar bertahap atau cicilan untuk biaya servis besar?,GENERAL_FAQ
+Cek status tiket perbaikan SRV-2026-0305,TRACKING
+Status servis nomor SRV-2026-0271 hari ini apa ya?,TRACKING
+Saya ingin bicara dengan staf penerima barang,HUMAN_HANDOFF
+Apakah ada garansi untuk jasa instal ulang sistem operasi?,INFO_SERVICE
+Thermal paste kering tidak diganti menyeluruh masih ada kerak lama,COMPLAINT
+Tolong buatkan contoh surat lamaran kerja bahasa Inggris,OUT_OF_SCOPE
+Apakah ada batas minimal biaya servis untuk pembayaran non-tunai?,GENERAL_FAQ
+Apa ibukota negara Australia?,OUT_OF_SCOPE
+Bisa minta share lokasi Google Maps gerai Codeva?,GENERAL_FAQ
+Apakah ada garansi setelah servis di Codeva?,GENERAL_FAQ
+Cek status servis SRV-2026-0159,TRACKING
+Apakah poin member bisa kedaluwarsa jika tidak dipakai?,GENERAL_FAQ
+Status pengerjaan servis laptop kantor SRV-2026-0147,TRACKING
+Apakah ada garansi uang kembali jika perbaikan tidak berhasil?,GENERAL_FAQ
+Apa candi Buddha terbesar di dunia?,OUT_OF_SCOPE
+Windows yang diinstal ulang tidak bisa diaktifkan lisensinya,COMPLAINT
+Bisa bicara dengan staf kasir Codeva?,HUMAN_HANDOFF
+Klip pengunci soket baterai patah dipaksa cabut,COMPLAINT
+Tolong oper ke agen manusia sekarang,HUMAN_HANDOFF
+Bisa alihkan ke human agent?,HUMAN_HANDOFF
+Bisa bersihkan kipas blower laptop tanpa bongkar total?,INFO_SERVICE
+Bagaimana cara menanam cabai di pot pekarangan rumah?,OUT_OF_SCOPE
+Bisa konsultasi pemilihan spesifikasi SSD untuk laptop saya?,INFO_SERVICE
+Berapa harga SSD NVMe 512GB sekalian pasang?,INFO_SERVICE
+Tolong forward pesan saya ke meja layanan teknis,HUMAN_HANDOFF
+Apa nama sungai terpanjang di Indonesia?,OUT_OF_SCOPE
+Tolong sambungkan dengan petugas jaga hari ini,HUMAN_HANDOFF
+Lokasi servis terdekat dari stasiun mana?,GENERAL_FAQ
+Baterai laptop jadi cepat habis dibanding sebelum diservis,COMPLAINT
+Apakah menerima perbaikan casing laptop yang renggang?,INFO_SERVICE
+Bisa minta tolong disambungkan ke staf yang stand by di toko?,HUMAN_HANDOFF
+Antena kabel wifi terjepit baut engsel sampai sobek,COMPLAINT
+Saya mau bicara langsung mengenai rincian biaya servis,HUMAN_HANDOFF
+Bisa pasang heatsink tambahan untuk NVMe M.2 laptop?,INFO_SERVICE
+Apa arti mimpi melihat air terjun jernih?,OUT_OF_SCOPE
+Rekomendasi anime romance comedy yang tamat,OUT_OF_SCOPE
+Kabel fleksibel webcam putus tidak dipasang kembali dengan rapi,COMPLAINT
+Bagaimana aturan pengembalian barang titipan seperti tas dan charger?,GENERAL_FAQ
+Tolong sambungkan ke operator pelayanan pelanggan,HUMAN_HANDOFF
+Berapa lama garansi pemasangan suku cadang keyboard baru?,INFO_SERVICE
+Bagaimana cara memainkan catur pembukaan Sisilia?,OUT_OF_SCOPE
+Apakah menerima ganti jack audio 3.5mm laptop yang patah?,INFO_SERVICE
+Tips merawat tanaman hias di dalam ruangan,OUT_OF_SCOPE
+Saya komplain karena touchpad laptop jadi tidak berfungsi pasca bongkar,COMPLAINT
+Ada paket repasta hemat untuk mahasiswa?,INFO_SERVICE
+Berapa biaya servis engsel kanan laptop Acer Aspire?,INFO_SERVICE
+Tolong respon secara manual min jangan pakai template bot,HUMAN_HANDOFF
+Alihkan pesan ini ke admin WhatsApp resmi,HUMAN_HANDOFF
+Siapa presiden pertama Republik Indonesia?,OUT_OF_SCOPE
+Bisa janjian servis di tempat umum seperti kafe Janji Jiwa depan kampus H?,GENERAL_FAQ
+Saya minta refund uang servis karena masalah laptop tidak selesai,COMPLAINT
+Alamat gerai servis Codeva di mana saja ya?,GENERAL_FAQ
+Tolong info status servis SRV-2026-0068,TRACKING
+Rekomendasi podcast Spotify yang membahas cerita horor,OUT_OF_SCOPE
+Nomor WhatsApp resmi Codeva berapa?,GENERAL_FAQ
+Ada jasa pasang dual boot Windows dan Ubuntu?,INFO_SERVICE
+Berapa biaya repaste laptop Axioo Pongo?,INFO_SERVICE
+Ada jasa repasta untuk mini PC atau Mac Mini?,INFO_SERVICE
+Laptop saya malah mati total setelah dibawa pulang dari servis,COMPLAINT
+Bisa bicara dengan mas Sandi atau mas Vian?,HUMAN_HANDOFF
+Tracking servisan nomor SRV-2026-0144 dong kak,TRACKING
+Ada goresan obeng di dekat lubang baut casing belakang,COMPLAINT
+Suhu prosesor langsung melonjak 100 derajat saat buka browser,COMPLAINT
+Stiker logo laptop sobek kena cutter saat membuka casing,COMPLAINT
+Bagaimana cara kerja mesin mobil listrik Tesla?,OUT_OF_SCOPE
+Admin tolong ambil alih chat ini penting sekali,HUMAN_HANDOFF
+Bisa update progres laptop saya SRV-2026-0177 kak?,TRACKING
+Syarat untuk klaim garansi servis apa saja ya kak?,GENERAL_FAQ
+Bisa minta nomor telepon darurat admin toko?,HUMAN_HANDOFF
+Berapa kurs dollar Amerika terhadap rupiah hari ini?,OUT_OF_SCOPE
+Tolong dicek apakah unit saya SRV-2026-0199 sudah selesai diuji suhunya?,TRACKING
+Teknisi tidak membersihkan debu heatsink dengan bersih masih kotor,COMPLAINT
+Operator tolong hadirkan admin manusia,HUMAN_HANDOFF
+Bisa cek kelanjutan tiket perbaikan SRV-2026-0251?,TRACKING
+Berapa harga thermal pad Honeywell PTM7950 di Codeva?,INFO_SERVICE
+Bisa rakit PC gaming di workshop Codeva?,INFO_SERVICE
+Tolong panggil staf yang paham hardware laptop,HUMAN_HANDOFF
+Bagaimana cara membuat pupuk kompos dari sisa makanan?,OUT_OF_SCOPE
+Rekomendasi tempat wisata pantai di Bali yang sepi,OUT_OF_SCOPE
+Saya mau bicara dengan supervisor operasional Codeva,HUMAN_HANDOFF
+Ada thermal putty k5 pro untuk vram laptop?,INFO_SERVICE
+Estimasi waktu instal ulang Windows 11 berapa lama ya?,INFO_SERVICE
+Bisa bayar sebagian tunai dan sisanya transfer bank?,GENERAL_FAQ
+Apa hewan darat tercepat di dunia?,OUT_OF_SCOPE
+Apakah laptop saya SRV-2026-0164 sudah siap diambil hari ini?,TRACKING
+Bisa bayar servis pakai QRIS dari aplikasi bank digital seperti BCA Digital atau Blu?,GENERAL_FAQ
+Bisa bicara dengan admin manusia?,HUMAN_HANDOFF
+Berapa ongkos pasang liquid metal untuk Asus ROG Zephyrus?,INFO_SERVICE
+Tolong lacak status nota servis SRV-2026-0219,TRACKING
+Apakah ada tanda terima resmi yang dikirim ke email pelanggan?,GENERAL_FAQ
+Kapan laptop Acer saya SRV-2026-0245 selesai diinstal ulang?,TRACKING
+Berapa jarak dari bumi ke matahari?,OUT_OF_SCOPE
+Bisa bersihkan keyboard mekanikal eksternal juga tidak?,INFO_SERVICE
+Layar IPS saya ada dead pixel baru setelah penggantian thermal paste,COMPLAINT
+Slot microSD jadi tidak bisa membaca kartu sehabis casing dibongkar,COMPLAINT
+Apa fungsi vitamin C bagi daya tahan tubuh manusia?,OUT_OF_SCOPE
+Bisa bayar pakai kartu debit bank apa saja?,GENERAL_FAQ
+Cara membersihkan noda minyak pada pakaian putih,OUT_OF_SCOPE
+Tolong admin manusia baca pesan di atas,HUMAN_HANDOFF
+Rekomendasi resep masak nasi goreng enak,OUT_OF_SCOPE
+Bagaimana cara membuat origami burung bangau?,OUT_OF_SCOPE
+Sambungkan percakapan ke meja bantuan manusia,HUMAN_HANDOFF
+Cek progress servis nomor nota SRV-2026-0089,TRACKING
+Saya butuh respon cepat dari manusia asli,HUMAN_HANDOFF
+Bagaimana cara bermain alat musik gitar untuk pemula?,OUT_OF_SCOPE
+Apakah ada biaya reschedule atau ubah jam booking servis?,GENERAL_FAQ
+Apakah ada biaya pembatalan jika laptop tidak jadi diservis?,GENERAL_FAQ
+Servisan nomor SRV-2026-0014 sudah sampai tahap apa ya?,TRACKING
+Apakah teknisi Codeva sudah tersertifikasi profesional?,GENERAL_FAQ
+Saya mau bicara dengan owner atau manajer toko,HUMAN_HANDOFF
+Apakah buka di tanggal merah tahun baru dan hari raya?,GENERAL_FAQ
+Apakah unit SRV-2026-0029 sudah selesai dibersihkan debunya?,TRACKING
+Berapa biaya servis socket RAM laptop yang kendor?,INFO_SERVICE
+Cara merawat tanaman kaktus sukulen agar tidak busuk,OUT_OF_SCOPE
+Performa laptop malah drop patah-patah setelah ganti thermal paste,COMPLAINT
+Halo min bisa ambil alih obrolan ini sebentar?,HUMAN_HANDOFF
+Bisa cek kesehatan hardisk dan SSD saya yang lambat?,INFO_SERVICE
+Berapa biaya upgrade RAM 32GB DDR5 untuk laptop gaming?,INFO_SERVICE
+Saya mau bertanya langsung ke teknisi yang pegang laptop Asus saya,HUMAN_HANDOFF
+Pasta pendingin yang dipasang sepertinya pasta abal-abal bukan yang saya pesan,COMPLAINT
+Siapa penemu lampu pijar listrik?,OUT_OF_SCOPE
+Berapa biaya pembersihan jamur atau korosi pada motherboard?,INFO_SERVICE
+Engsel laptop malah makin goyang dan oblak sehabis diservis,COMPLAINT
+Tolong alihkan percakapan ini ke customer care,HUMAN_HANDOFF
+Berapa harga fan replacement untuk laptop Asus ROG Strix?,INFO_SERVICE
+Berapa biaya pengecekan awal atau diagnosa kerusakan laptop?,INFO_SERVICE
+Pendinginan laptop tidak ada bedanya sama sekali dengan sebelum diservis,COMPLAINT
+Apakah saya bisa ambil unit laptop SRV-2026-0033 sore ini?,TRACKING
+Apakah ada jasa penggantian pasta pendingin untuk MacBook Pro?,INFO_SERVICE
+Cek status nota servis SRV-2026-0289 atas nama pesanan kemarin,TRACKING
+Apakah unit servis SRV-2026-0310 sudah diuji main game?,TRACKING
+"Bisa bayar pakai e-wallet Gopay, OVO, atau ShopeePay?",GENERAL_FAQ
+Apa saja saluran resmi media sosial Codeva Tech?,GENERAL_FAQ
+Apakah nota digital via WhatsApp diakui untuk klaim garansi?,GENERAL_FAQ
+Bisa upgrade processor laptop lama?,INFO_SERVICE
+Apa perbedaan planet Mars dan planet Jupiter?,OUT_OF_SCOPE
+Tolong info apakah laptop SRV-2026-0141 sudah ditutup casingnya?,TRACKING
+Tolong alihkan ke customer service bukan bot,HUMAN_HANDOFF
+Berapa biaya ganti baterai laptop Asus TUF?,INFO_SERVICE
+Bagaimana rumus menghitung luas lingkaran?,OUT_OF_SCOPE
+Tolong sambungkan ke nomor WhatsApp pribadi teknisi,HUMAN_HANDOFF
+Tolong jelaskan teori relativitas Einstein secara sederhana,OUT_OF_SCOPE
+Berapa biaya ganti pasta Arctic MX-6 paket Performance?,INFO_SERVICE
+Apakah menerima pembayaran tunai atau cash langsung di kasir?,GENERAL_FAQ
+Cek perkembangan perbaikan SRV-2026-0258,TRACKING
+Apakah ada batas minimal pembelian sparepart di konter?,GENERAL_FAQ
+Halo mau tanya laptop saya sudah selesai diservis belum ya?,TRACKING
+Bisa panggil staf operasional di counter?,HUMAN_HANDOFF
+Apakah data pelanggan dijamin aman dan terjaga kerahasiaannya?,GENERAL_FAQ
+Sambungkan ke tim support Codeva,HUMAN_HANDOFF
+Apakah hari Sabtu toko buka normal?,GENERAL_FAQ
+Cek perbaikan engsel laptop HP SRV-2026-0158,TRACKING
+Admin tolong bantu ada hal penting yang mau dibahas,HUMAN_HANDOFF
+Bisa minta invoice terpisah untuk klaim kantor atau perusahaan?,GENERAL_FAQ
+Berapa biaya reballing chip VGA laptop?,INFO_SERVICE
+Layar laptop jadi belang ada noda putih di sudut kiri bawah,COMPLAINT
+Ada stok kipas pendingin laptop MSI Modern 14?,INFO_SERVICE
+Bisa hubungkan langsung dengan staf senior?,HUMAN_HANDOFF
+Saya komplain segel garansi toko sudah sobek padahal baru sampai rumah,COMPLAINT
+Harga emas hari ini naik atau turun?,OUT_OF_SCOPE
+Tolong hubungkan saya dengan admin piket hari ini,HUMAN_HANDOFF
+Apakah ada cabang Codeva di luar Depok dan Jakarta?,GENERAL_FAQ
+Berapa maksimal orang yang boleh menunggu di ruang tunggu?,GENERAL_FAQ
+Apakah ada promo pembersihan kipas laptop bulan ini?,INFO_SERVICE
+Baut casing dol dan tidak bisa dibuka lagi,COMPLAINT
+Berapa kebutuhan air putih per hari untuk orang dewasa?,OUT_OF_SCOPE
+Laptop bau gosong waktu dinyalakan sehabis servis di konter,COMPLAINT
+Apakah ada kendala teknis pada unit saya SRV-2026-0062?,TRACKING
+Berapa tinggi gunung Everest?,OUT_OF_SCOPE
+Kapan laptop Lenovo LOQ SRV-2026-0152 selesai dikerjakan?,TRACKING
+Saya mau bicara dengan admin bagian keuangan,HUMAN_HANDOFF
+Sambungkan ke meja customer service Codeva,HUMAN_HANDOFF
+Cek update status servis SRV-2026-0319,TRACKING
+Tolong alihkan ke tim lapangan Codeva,HUMAN_HANDOFF
+Tolong tuliskan kode HTML untuk membuat tabel,OUT_OF_SCOPE
+Berapa biaya penanganan jika unit dibatalkan setelah diagnosa?,GENERAL_FAQ
+Saya mau diskusi teknis langsung dengan supervisor servis,HUMAN_HANDOFF
+Berapa biaya service laptop mati total tidak ada lampu indikator?,INFO_SERVICE
+Bisa alihkan pesan ini ke staf admin tiket SRV?,HUMAN_HANDOFF
+Bagaimana alur jika ingin komplain terkait pelayanan staf?,GENERAL_FAQ
+Biaya perbaikan engsel laptop patah berapa kira-kira?,INFO_SERVICE
+Apakah buka setiap hari dari Senin sampai Minggu?,GENERAL_FAQ
+Baut bagian dalam kendor dan bunyi klotok-klotok saat laptop digoyang,COMPLAINT
+Apakah unit servis SRV-2026-0294 sudah lolos quality check?,TRACKING
+Bagaimana cara membersihkan kacamata yang buram?,OUT_OF_SCOPE
+Laptop bunyi bip 3 kali terus mati setelah diambil dari bengkel,COMPLAINT
+Bisa minta bukti foto kondisi komponen sebelum dan sesudah dibersihkan?,GENERAL_FAQ
+Cek nomor nota perbaikan SRV-2026-0322,TRACKING
+Bisa update status perbaikan SRV-2026-0079 hari ini?,TRACKING
+Siapa nama astronot pertama yang mendarat di bulan?,OUT_OF_SCOPE
+Halo admin saya butuh bantuan staf manusia,HUMAN_HANDOFF
+Tips cara menurunkan berat badan 5 kg dalam sebulan,OUT_OF_SCOPE
+Berapa lama masa hidup pohon beringin?,OUT_OF_SCOPE
+Cara membuat kopi susu gula aren yang creamy,OUT_OF_SCOPE
+Apa perbedaan cuaca dan iklim dalam geografi?,OUT_OF_SCOPE
+Tolong sambungkan ke nomor kantor toko,HUMAN_HANDOFF
+Berapa harga engsel laptop original Dell Inspiron?,INFO_SERVICE
+Berapa ongkos pasang RAM yang dibeli sendiri dari luar?,INFO_SERVICE
+Apakah bisa booking jadwal servis beberapa hari sebelumnya?,GENERAL_FAQ
+Berapa biaya flash BIOS laptop yang gagal booting?,INFO_SERVICE
+Operator tolong oper ke admin meja depan,HUMAN_HANDOFF
+Siapa juara liga champions Eropa tahun lalu?,OUT_OF_SCOPE
+Kabel charger laptop saya tertukar dengan charger tipe lain,COMPLAINT
+Mikrofon laptop mati sehabis deep cleaning,COMPLAINT
+Berapa ongkos home service servis laptop ke area Cimanggis?,INFO_SERVICE
+Apakah teknisi sudah mulai membongkar laptop saya SRV-2026-0048?,TRACKING
+Bisa cek nota servis SRV-2026-0083?,TRACKING
+Layar laptop saya bergaris setelah diservis di Codeva,COMPLAINT
+Kualitas pelayanan Codeva semakin menurun drastis tidak seperti dulu,COMPLAINT
+Siapa tokoh pahlawan yang ada di uang seratus ribu rupiah?,OUT_OF_SCOPE
+Saya sangat tidak puas dengan hasil pengerjaan teknisi hari ini,COMPLAINT
+Saya akan tulis ulasan buruk di Google Maps jika masalah ini tidak dibereskan,COMPLAINT
+Saya ingin bicara dengan bagian klaim garansi servis,HUMAN_HANDOFF
+Bisa cek laptop saya SRV-2026-0182 posisinya di mana sekarang?,TRACKING
+Saya minta teknisi senior yang menangani komplain saya ini,COMPLAINT
+Trackpad mengelupas di pinggirannya karena kena cairan pembersih keras,COMPLAINT
+Tolong forward ke WhatsApp admin utama,HUMAN_HANDOFF
+Apakah motherboard laptop saya SRV-2026-0081 berhasil diperbaiki?,TRACKING
+Bagaimana cara mengukur suhu ruangan tanpa termometer?,OUT_OF_SCOPE
+Saya menuntut perbaikan ulang secara gratis karena unit masih garansi,COMPLAINT
+Apakah nomor nota SRV-2026-0229 sudah bisa diambil di workshop?,TRACKING
+Bisa minta kartu nama atau brosur layanan Codeva?,GENERAL_FAQ
+Bisa bayar pakai QRIS atau kartu kredit?,GENERAL_FAQ
+Rekomendasi film horor Indonesia yang sedang tayang di bioskop,OUT_OF_SCOPE
+Port charger jadi kendor setelah laptop diservis di sini,COMPLAINT
+Bisa ngobrol langsung via panggilan suara dengan admin?,HUMAN_HANDOFF
+Laptop sering shutdown sendiri sehabis diganti pasta thermal,COMPLAINT
+Ada stok adaptor charger original Lenovo 65 Watt?,INFO_SERVICE
+Windows update gagal terus dan sistem crash setelah diservis,COMPLAINT
+Outlet Codeva posisinya di sebelah mana dari kampus Gunadarma?,GENERAL_FAQ
+Tolong alihkan ke CS manusia sekarang,HUMAN_HANDOFF
+Siapa vokalis band Coldplay?,OUT_OF_SCOPE
+Biaya akhir ditagih lebih mahal daripada invoice estimasi awal,COMPLAINT
+Bisa repaste laptop on-site ke kampus Gunadarma?,INFO_SERVICE
+Admin tolong balas ini ada komplain mendesak,HUMAN_HANDOFF
+Staf toko tidak ramah dan menyalahkan pelanggan saat komplain,COMPLAINT
+Layar blank hitam hanya ada suara kipas menyala,COMPLAINT
+Tolong sambungkan ke staf yang menerima unit saya kemarin,HUMAN_HANDOFF
+Bagaimana kebijakan jika nota fisik tanda terima hilang?,GENERAL_FAQ
+Cek nota servis SRV-2026-0023 atas nama pelanggan Depok,TRACKING
+Berapa lama waktu tidur ideal untuk remaja?,OUT_OF_SCOPE
+Cek tracking tiket perbaikan fan laptop SRV-2026-0275,TRACKING
+Bisa pasang thermal pad tebal 1.0mm pada vram laptop HP Victus?,INFO_SERVICE
+Unit laptop saya tertinggal baut penutup RAM di dalam bodi,COMPLAINT
+Hasil benchmark suhu laptop tetap 95 derajat padahal bayar paket mahal,COMPLAINT
+Tolong alihkan ke admin aktif,HUMAN_HANDOFF
+Admin tolong baca chat dari pelanggan setia,HUMAN_HANDOFF
+Status pengerjaan servis berkala SRV-2026-0298,TRACKING
+Admin mohon respon secara personal,HUMAN_HANDOFF
+Jam berapa workshop tutup di hari Jumat?,GENERAL_FAQ
+Siapa sutradara film Avatar dan Titanic?,OUT_OF_SCOPE
+Cara mengusir nyamuk di kamar secara alami,OUT_OF_SCOPE
+Apakah pengerjaan laptop atas nama tiket SRV-2026-0120 sudah beres?,TRACKING
+Cara mengasah pisau dapur agar tajam kembali,OUT_OF_SCOPE
+Bisa upgrade thermal system dengan cooper shim?,INFO_SERVICE
+Tolong tanggung jawab atas kerusakan motherboard laptop saya,COMPLAINT
+Sistem operasi macet di logo booting setelah instal ulang kemarin,COMPLAINT
+Apakah menerima servis laptop jadul keluaran 2012?,INFO_SERVICE
+Apakah ada diskon servis untuk member Codeva Universal Pass?,INFO_SERVICE
+Apakah teknisi sudah memeriksa masalah bluescreen di SRV-2026-0196?,TRACKING
+Tolong CS manusia balas chat saya,HUMAN_HANDOFF
+0,HUMAN_HANDOFF
+Berapa estimasi harga keyboard RGB laptop Asus TUF Gaming?,INFO_SERVICE
+Saya butuh respon manual dari staf Codeva Tech,HUMAN_HANDOFF
+Cek status laptop Dell nomor tiket SRV-2026-0171,TRACKING
+Bagaimana cara menghilangkan kantung mata panda?,OUT_OF_SCOPE
+Apakah workshop Codeva ramah disabilitas dan mudah diakses?,GENERAL_FAQ
+Bisa bantu atasi laptop blue screen Windows stop code?,INFO_SERVICE
+Engsel mengeluarkan bunyi krek keras saat layar dibuka,COMPLAINT
+Tolong matikan auto reply dan sambungkan ke admin,HUMAN_HANDOFF
+Saya mau konsultasi live dengan teknisi komputer,HUMAN_HANDOFF
+Bisa konsultasi spek laptop sebelum servis via chat?,INFO_SERVICE
+Admin toko tolong balas chat ini,HUMAN_HANDOFF
+Berapa tarif repasta laptop kantor Dell Optiplex micro?,INFO_SERVICE
+Rekomendasi game mobile offline pengusir bosan,OUT_OF_SCOPE
+Saya tidak mau ngobrol dengan sistem AI tolong CS manusia,HUMAN_HANDOFF
+Layar laptop jadi berkedip kedip setelah ganti pasta pendingin,COMPLAINT
+Kapan teknisi selesai mengecek unit SRV-2026-0262?,TRACKING
+Bagaimana cara memilih buah semangka yang manis?,OUT_OF_SCOPE
+Admin tolong segera masuk ke room chat ini,HUMAN_HANDOFF
+Berapa jumlah senar pada biola standar?,OUT_OF_SCOPE
+Cek status tiket perbaikan adaptor charger SRV-2026-0071,TRACKING
+Apakah terima servis motherboard laptop kena air?,INFO_SERVICE
+Saya tidak mau membayar biaya tambahan untuk kesalahan teknisi,COMPLAINT
+Apakah melayani konsultasi spesifikasi laptop sebelum servis secara gratis?,GENERAL_FAQ
+WiFi laptop tidak bisa mendeteksi sinyal sehabis dibongkar,COMPLAINT
+Bagaimana prosedur keamanan segel garansi Codeva?,GENERAL_FAQ
+Apa vitamin yang baik untuk kesehatan mata?,OUT_OF_SCOPE
+Kecewa sekali servis di sini lambat dan tidak sesuai janji,COMPLAINT
+Apa nama samudra terluas di bumi?,OUT_OF_SCOPE
+Bisa servis keyboard laptop yang beberapa tombolnya mati?,INFO_SERVICE
+Siapa pemenang piala dunia sepak bola 2022?,OUT_OF_SCOPE
+Layanan servis sangat mengecewakan tidak profesional,COMPLAINT
+Garansi servis katanya sebulan tapi pas klaim banyak alasan,COMPLAINT
+Apakah melayani pembersihan cairan bekas tumpahan susu di motherboard?,INFO_SERVICE
+Berapa biaya kalibrasi baterai laptop yang drop?,INFO_SERVICE
+Berapa lama waktu yang dibutuhkan untuk ganti keyboard laptop Asus?,INFO_SERVICE
+Apakah ada ruang tunggu ber-AC dan wifi gratis di workshop?,GENERAL_FAQ
+Bisa ganti pasta laptop HP Envy yang bodinya tipis?,INFO_SERVICE
+Apa manfaat minyak zaitun untuk kesehatan rambut?,OUT_OF_SCOPE
+Tolong cek nota servis SRV-2026-0312 dong min,TRACKING
+Bisa info estimasi jam berapa unit SRV-2026-0161 selesai?,TRACKING
+Pengerjaan molor 3 hari dari estimasi awal tanpa ada kabar,COMPLAINT
+Suhu laptop idle sudah 70 derajat padahal baru servis kemarin,COMPLAINT
+Karet pelindung kabel display terjepit casing luar,COMPLAINT
+Apakah ada paket cleaning repasta Starter dan Performance?,INFO_SERVICE
+Status nota servis SRV-2026-0073 apa ya sekarang?,TRACKING
