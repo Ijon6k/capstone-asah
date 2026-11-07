@@ -1,0 +1,39 @@
+{
+  "model_name": "service_demand_model",
+  "display_name": "Service Demand Forecasting (Time-Series)",
+  "version": "0.1.0-contract",
+  "artifact_filename": "service_demand_model.joblib",
+  "status": "UNCONFIGURED",
+  "dataset_source": "Pending multi-month service order daily aggregated transactions from owner",
+  "feature_definitions": {
+    "required_columns": [
+      "date",
+      "service_count",
+      "day_of_week",
+      "is_weekend",
+      "is_holiday",
+      "lag_1_day",
+      "lag_7_days",
+      "rolling_mean_7d"
+    ],
+    "unavailable_columns_status": "Daily transactional time series history not yet provided"
+  },
+  "target_definition": {
+    "target_variable": "daily_service_count",
+    "frequency": "daily",
+    "horizon": "30_days"
+  },
+  "training_configuration": {
+    "candidate_algorithms": [
+      "HistGradientBoostingRegressor",
+      "SARIMAX",
+      "Prophet"
+    ],
+    "cv_strategy": "TimeSeriesSplit (n_splits=5)"
+  },
+  "evaluation_metrics": {
+    "target_mape": 0.2,
+    "current_status": "UNCONFIGURED"
+  },
+  "limitations": "Peramalan deret waktu belum aktif. Sesuai Section 10, angka peramalan fiktif tidak dipublikasikan ke dashboard sebelum pelatihan valid."
+}

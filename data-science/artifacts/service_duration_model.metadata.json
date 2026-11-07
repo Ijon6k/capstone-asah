@@ -1,0 +1,41 @@
+{
+  "model_name": "service_duration_model",
+  "display_name": "Service Duration Regression Model",
+  "version": "0.1.0-contract",
+  "artifact_filename": "service_duration_model.joblib",
+  "status": "UNCONFIGURED",
+  "dataset_source": "Pending historical service logs provisioning by owner",
+  "feature_definitions": {
+    "required_columns": [
+      "device_type",
+      "device_brand",
+      "service_category_code",
+      "has_hardware_replacement",
+      "device_age_years",
+      "reported_issue_length"
+    ],
+    "unavailable_columns_status": "Historical technician repair timestamps not yet exported from internal database"
+  },
+  "target_definition": {
+    "target_variable": "duration_minutes",
+    "unit": "minutes",
+    "valid_range": [
+      15,
+      240
+    ]
+  },
+  "training_configuration": {
+    "candidate_algorithms": [
+      "Ridge",
+      "RandomForestRegressor",
+      "GradientBoostingRegressor"
+    ],
+    "cv_strategy": "KFold (k=5)"
+  },
+  "evaluation_metrics": {
+    "target_mae_minutes": 15.0,
+    "target_r2": 0.7,
+    "current_status": "UNCONFIGURED"
+  },
+  "limitations": "Estimasi durasi saat ini menggunakan aturan deterministik standar kategori layanan (SLA) di ServiceHub. Prediksi ML akan aktif setelah dataset riil dilatih."
+}

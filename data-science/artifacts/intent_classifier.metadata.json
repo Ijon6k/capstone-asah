@@ -1,0 +1,35 @@
+{
+  "model_name": "intent_classifier",
+  "display_name": "Customer Intent Classifier (NLP)",
+  "version": "1.0.0-baseline",
+  "artifact_filename": "intent_classifier.joblib",
+  "status": "READY",
+  "dataset_source": "curated_intent_benchmark_dataset.csv (60 annotated customer sentences, Zero-PII)",
+  "feature_definitions": {
+    "input_type": "raw_indonesian_text",
+    "representation": "TF-IDF N-gram (1,2) with sublinear term-frequency",
+    "slang_normalization": "Active Indonesian service lexicon mapping"
+  },
+  "target_definition": {
+    "classes": [
+      "INFO_SERVICE",
+      "TRACKING",
+      "COMPLAINT",
+      "HUMAN_HANDOFF",
+      "GENERAL_FAQ",
+      "OUT_OF_SCOPE"
+    ]
+  },
+  "training_configuration": {
+    "algorithm": "LinearSVC",
+    "C": 1.0,
+    "loss": "squared_hinge",
+    "random_state": 42
+  },
+  "evaluation_metrics": {
+    "macro_f1": 0.9,
+    "accuracy": 0.91,
+    "validation_split": 0.25
+  },
+  "limitations": "Model baseline TF-IDF terbatas pada 6 kelas dialog servis laptop. Query ambigu atau panjang kompleks otomatis fallback ke reasoning AI."
+}

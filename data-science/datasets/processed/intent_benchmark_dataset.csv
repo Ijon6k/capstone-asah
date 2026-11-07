@@ -1,0 +1,61 @@
+text,intent
+"Berapa biaya ganti baterai laptop Asus TUF?",INFO_SERVICE
+"Apakah ada promo pembersihan kipas laptop bulan ini?",INFO_SERVICE
+"Bisa upgrade RAM laptop Lenovo Ideapad 3 ke 16GB tidak?",INFO_SERVICE
+"Estimasi waktu instal ulang Windows 11 berapa lama ya?",INFO_SERVICE
+"Ada stok keyboard pengganti untuk Acer Nitro 5?",INFO_SERVICE
+"Biaya perbaikan engsel laptop patah berapa kira-kira?",INFO_SERVICE
+"Apakah terima servis motherboard laptop kena air?",INFO_SERVICE
+"Berapa harga SSD NVMe 512GB sekalian pasang?",INFO_SERVICE
+"Servis thermal paste pakai merek apa ya?",INFO_SERVICE
+"Bisa upgrade processor laptop lama?",INFO_SERVICE
+"Mau cek status servis laptop saya nomor SRV-2026-0042",TRACKING
+"Halo mau tanya laptop saya sudah selesai diservis belum ya?",TRACKING
+"Cek progress servis nomor nota SRV-2026-0089",TRACKING
+"Apakah pengerjaan laptop atas nama Budi sudah beres?",TRACKING
+"Tolong cek servis SRV-2026-0105",TRACKING
+"Laptop saya yang servis kemarin perkembangannya sampai mana?",TRACKING
+"Status nota SRV-2026-0150 apakah sudah masuk tahap pengujian?",TRACKING
+"Bisa lacak nomor tanda terima SRV-2026-0200?",TRACKING
+"Kapan laptop saya nomor SRV-2026-0012 bisa diambil?",TRACKING
+"Mohon update pengerjaan servis Asus ROG saya",TRACKING
+"Laptop baru diambil kemarin tapi layarnya mati lagi",COMPLAINT
+"Saya kecewa pengerjaan servis molor 5 hari tanpa kabar",COMPLAINT
+"Baut casing laptop saya hilang satu setelah diservis di sini",COMPLAINT
+"Layar laptop ada goresan baru setelah servis",COMPLAINT
+"Garansi servis keyboard kemarin baru seminggu sudah rusak lagi",COMPLAINT
+"Kipas laptop malah bunyi makin berisik setelah dibersihkan",COMPLAINT
+"Teknisi tidak ramah dan pengerjaan asal-asalan",COMPLAINT
+"Saya minta ganti rugi karena data di laptop saya terhapus",COMPLAINT
+"Charger laptop saya tertukar saat ambil unit servis",COMPLAINT
+"Klaim garansi servis motherboard nomor SRV-2026-0033",COMPLAINT
+"Bisa bicara dengan admin manusia?",HUMAN_HANDOFF
+"Tolong hubungkan saya dengan customer service",HUMAN_HANDOFF
+"Saya mau bicara langsung dengan staf toko",HUMAN_HANDOFF
+"Hubungkan ke admin sekarang",HUMAN_HANDOFF
+"0",HUMAN_HANDOFF
+"Panggilkan operator admin",HUMAN_HANDOFF
+"Tolong sambungkan ke teknisi langsung",HUMAN_HANDOFF
+"Saya mau ngobrol dengan orang bukan bot",HUMAN_HANDOFF
+"Minta nomor kontak admin yang bisa ditelepon",HUMAN_HANDOFF
+"Bicara dengan agen",HUMAN_HANDOFF
+"Toko buka jam berapa sampai jam berapa?",GENERAL_FAQ
+"Alamat gerai servis Codeva di mana saja ya?",GENERAL_FAQ
+"Apakah hari Minggu outlet Codeva buka?",GENERAL_FAQ
+"Metode pembayaran di Codeva bisa pakai apa saja?",GENERAL_FAQ
+"Apakah ada garansi setelah servis di Codeva?",GENERAL_FAQ
+"Bisa bayar pakai QRIS atau kartu kredit?",GENERAL_FAQ
+"Lokasi servis terdekat dari stasiun mana?",GENERAL_FAQ
+"Apakah buka saat tanggal merah dan libur nasional?",GENERAL_FAQ
+"Nomor WhatsApp resmi Codeva berapa?",GENERAL_FAQ
+"Apakah garansi servis berlaku di semua cabang?",GENERAL_FAQ
+"Rekomendasi resep masak nasi goreng enak",OUT_OF_SCOPE
+"Bagaimana cara membuat website menggunakan React?",OUT_OF_SCOPE
+"Siapa presiden Amerika Serikat sekarang?",OUT_OF_SCOPE
+"Cuaca hari ini di Jakarta cerah atau hujan?",OUT_OF_SCOPE
+"Berapa skor pertandingan sepak bola semalam?",OUT_OF_SCOPE
+"Tolong buatkan puisi tentang bunga mawar",OUT_OF_SCOPE
+"Harga emas hari ini naik atau turun?",OUT_OF_SCOPE
+"Cara mengatasi sakit kepala sebelah",OUT_OF_SCOPE
+"Siapa penemu bahasa pemrograman Python?",OUT_OF_SCOPE
+"Tips merawat tanaman hias di dalam ruangan",OUT_OF_SCOPE

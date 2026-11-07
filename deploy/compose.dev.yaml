@@ -1,0 +1,26 @@
+# Override Compose untuk Pengembangan Lokal (Development)
+services:
+  codeva_web:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ../apps/web/src:/app/src:ro
+
+  codeva_api:
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    volumes:
+      - ../services/api/src:/app/src:ro
+
+  codeva_ai:
+    environment:
+      - LOG_LEVEL=debug
+      - RELOAD=true
+    volumes:
+      - ../services/ai/app:/app/app:ro
+
+  # Pada mode dev, expose port postgres hanya untuk kemudahan inspeksi database developer
+  codeva_postgres:
+    ports:
+      - "127.0.0.1:5432:5432"

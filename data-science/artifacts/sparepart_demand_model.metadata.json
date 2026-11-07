@@ -1,0 +1,36 @@
+{
+  "model_name": "sparepart_demand_model",
+  "display_name": "Sparepart & Inventory Demand Forecasting",
+  "version": "0.1.0-contract",
+  "artifact_filename": "sparepart_demand_model.joblib",
+  "status": "UNCONFIGURED",
+  "dataset_source": "Pending inventory consumption logs and sparepart procurement records from owner",
+  "feature_definitions": {
+    "required_columns": [
+      "part_sku",
+      "part_category",
+      "weekly_consumption",
+      "current_stock_level",
+      "lead_time_days",
+      "historical_consumption_4w"
+    ],
+    "unavailable_columns_status": "Warehouse inventory mutation logs not yet connected"
+  },
+  "target_definition": {
+    "target_variable": "weekly_parts_consumed",
+    "frequency": "weekly",
+    "horizon": "quarterly"
+  },
+  "training_configuration": {
+    "candidate_algorithms": [
+      "RandomForestRegressor",
+      "PoissonRegressor"
+    ],
+    "cv_strategy": "GroupKFold by part_category"
+  },
+  "evaluation_metrics": {
+    "target_mae_units": 2.0,
+    "current_status": "UNCONFIGURED"
+  },
+  "limitations": "Peramalan kebutuhan suku cadang membutuhkan data inventori historis minimum 3 kuartal. Dashboard menampilkan status informatif unconfigured."
+}
