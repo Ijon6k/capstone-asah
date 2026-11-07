@@ -18,6 +18,7 @@ import {
   ActionIcon,
   Alert,
   Tooltip,
+  TextInput,
 } from "@mantine/core";
 import {
   BarChart3,
@@ -36,6 +37,8 @@ import {
   ShieldAlert,
   HardDrive,
   Info,
+  Play,
+  Check,
 } from "lucide-react";
 import { PageContainer, AppCard } from "@/components/ui";
 
@@ -69,6 +72,12 @@ interface ForecastsData {
     artifact_filename: string;
     dataset_source: string;
     limitations: string;
+    file_present?: boolean;
+    file_size?: string;
+    modified_at?: string | null;
+    loaded_in_memory?: boolean;
+    classes?: string[];
+    metrics?: Record<string, any>;
   }>;
   serviceDemand: {
     isConfigured: boolean;
@@ -117,6 +126,33 @@ export default function AdminAnalyticsPage() {
   const [forecastsData, setForecastsData] = useState<ForecastsData | null>(null);
   const [durationData, setDurationData] = useState<DurationData | null>(null);
   const [integrationData, setIntegrationData] = useState<IntegrationData | null>(null);
+
+  const [testInput, setTestInput] = useState("layar laptop pecah dan bergaris setelah jatuh");
+  const [testResult, setTestResult] = useState<any>(null);
+  const [testingIntent, setTestingIntent] = useState(false);
+
+  async function handleTestIntent() {
+    if (!testInput.trim()) return;
+    setTestingIntent(true);
+    setTestResult(null);
+    try {
+      const res = await fetch("/api/v1/admin/analytics/intent/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: testInput }),
+      });
+      const json = await res.json();
+      if (json.success && json.data) {
+        setTestResult(json.data);
+      } else {
+        setTestResult({ error: json.error || json.message || "Gagal inferensi" });
+      }
+    } catch (err: any) {
+      setTestResult({ error: err.message || "Gagal menghubungi endpoint inferensi" });
+    } finally {
+      setTestingIntent(false);
+    }
+  }
 
   useEffect(() => {
     checkAuthAndLoad();
@@ -252,16 +288,16 @@ export default function AdminAnalyticsPage() {
           <Tabs value={activeTab} onChange={(val) => val && setActiveTab(val)} color="codeva">
             <Tabs.List mb="md">
               <Tabs.Tab value="operations" leftSection={<BarChart3 size={14} />}>
-                Operasional Riil
+                Operasional Servis
               </Tabs.Tab>
               <Tabs.Tab value="forecasting" leftSection={<TrendingUp size={14} />}>
-                Peramalan Permintaan
+                Peramalan
               </Tabs.Tab>
               <Tabs.Tab value="duration" leftSection={<Clock size={14} />}>
                 Durasi & SLA
               </Tabs.Tab>
               <Tabs.Tab value="models" leftSection={<Cpu size={14} />}>
-                Metadata Kontrak AI/DS
+                Status Model ML
               </Tabs.Tab>
             </Tabs.List>
 
@@ -481,13 +517,13 @@ export default function AdminAnalyticsPage() {
             <Tabs.Panel value="forecasting">
               <Stack gap="lg">
                 <Alert
-                  color="yellow"
+                  color="blue"
                   variant="light"
-                  icon={<ShieldAlert size={16} />}
-                  title="Transparansi Kebijakan Data Science (Section 10 Boundary)"
+                  icon={<Info size={16} />}
+                  title="Status Modul Peramalan"
                 >
                   <Text size="xs" lh={1.6}>
-                    Sesuai arahan teknis dan tata kelola etis: Sistem dilarang keras mempublikasikan angka peramalan fiktif atau dataset sintetis tiruan sebagai metrik operasional nyata. Fitur peramalan berikut berada dalam status terstruktur dan siap memproses data setelah dataset historis resmi disediakan oleh pemilik.
+                    Modul peramalan volume servis dan kebutuhan suku cadang. Menunggu pengunggahan berkas model (.joblib) dan data historis transaksi sebelum peramalan diaktifkan di dashboard.
                   </Text>
                 </Alert>
 
@@ -507,8 +543,11 @@ export default function AdminAnalyticsPage() {
                         </Text>
                       </Stack>
                       <Group gap="xs">
-                        <Badge color="yellow" size="xs">
-                          Status: {forecastsData?.serviceDemand.status}
+                        <Badge
+                          color={forecastsData?.serviceDemand.status === "READY" ? "codeva" : "gray"}
+                          size="xs"
+                        >
+                          Status: {forecastsData?.serviceDemand.status === "READY" ? "READY" : "BELUM DIUNGGAH (NOT DEPLOYED)"}
                         </Badge>
                         <Badge color="gray" size="xs">
                           Horizon: {forecastsData?.serviceDemand.horizon}
@@ -528,14 +567,14 @@ export default function AdminAnalyticsPage() {
                       <Stack align="center" gap="xs">
                         <HardDrive size={32} style={{ color: "var(--text-muted)" }} />
                         <Title order={4} size="h6" fw={700} c="var(--text-primary)">
-                          Data Historis Deret Waktu Belum Dihubungkan
+                          Data Historis Transaksi Belum Dihubungkan
                         </Title>
                         <Text size="xs" c="dimmed" style={{ maxWidth: 440 }}>
                           {forecastsData?.serviceDemand.emptyStateReason}
                         </Text>
                         <Group gap="xs" mt="xs">
                           <Badge color="gray" size="xs">
-                            Target: service_demand_model.joblib
+                            Berkas Target: service_demand_model.joblib
                           </Badge>
                           <Badge color="gray" size="xs">
                             Algoritma: HistGradientBoosting / SARIMAX
@@ -562,8 +601,11 @@ export default function AdminAnalyticsPage() {
                         </Text>
                       </Stack>
                       <Group gap="xs">
-                        <Badge color="yellow" size="xs">
-                          Status: {forecastsData?.sparepartDemand.status}
+                        <Badge
+                          color={forecastsData?.sparepartDemand.status === "READY" ? "codeva" : "gray"}
+                          size="xs"
+                        >
+                          Status: {forecastsData?.sparepartDemand.status === "READY" ? "READY" : "BELUM DIUNGGAH (NOT DEPLOYED)"}
                         </Badge>
                         <Badge color="gray" size="xs">
                           Horizon: {forecastsData?.sparepartDemand.horizon}
@@ -583,14 +625,14 @@ export default function AdminAnalyticsPage() {
                       <Stack align="center" gap="xs">
                         <Layers size={32} style={{ color: "var(--text-muted)" }} />
                         <Title order={4} size="h6" fw={700} c="var(--text-primary)">
-                          Log Mutasi Stok Gudang Belum Disediakan
+                          Data Mutasi Inventori Belum Dihubungkan
                         </Title>
                         <Text size="xs" c="dimmed" style={{ maxWidth: 440 }}>
                           {forecastsData?.sparepartDemand.emptyStateReason}
                         </Text>
                         <Group gap="xs" mt="xs">
                           <Badge color="gray" size="xs">
-                            Target: sparepart_demand_model.joblib
+                            Berkas Target: sparepart_demand_model.joblib
                           </Badge>
                           <Badge color="gray" size="xs">
                             Algoritma: RandomForest / Poisson Regressor
@@ -619,8 +661,8 @@ export default function AdminAnalyticsPage() {
                         Strategi aktif: <strong>{durationData?.estimationStrategy || "DETERMINISTIC_SLA"}</strong>
                       </Text>
                     </Stack>
-                    <Badge color="gray" size="xs">
-                      Model ML: {durationData?.modelStatus || "UNCONFIGURED"}
+                    <Badge color={durationData?.isMlPredictiveActive ? "codeva" : "gray"} size="xs">
+                      Model ML: {durationData?.isMlPredictiveActive ? "READY" : "BELUM DIUNGGAH (NOT DEPLOYED)"}
                     </Badge>
                   </Group>
 
@@ -629,7 +671,7 @@ export default function AdminAnalyticsPage() {
                   </Alert>
 
                   <Text size="xs" fw={700} c="var(--text-primary)" mt="xs">
-                    Katalog Durasi Standar Laboratorium (Service Catalog SLA)
+                    Katalog Durasi Standar Operasional Servis (SLA)
                   </Text>
 
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
@@ -666,70 +708,206 @@ export default function AdminAnalyticsPage() {
               </AppCard>
             </Tabs.Panel>
 
-            {/* TAB 4: ML METADATA CONTRACTS */}
+            {/* TAB 4: STATUS MODEL MACHINE LEARNING */}
             <Tabs.Panel value="models">
               <AppCard p="lg">
                 <Stack gap="md">
                   <Stack gap={2} mb="xs">
-                    <Title order={3} size="h5" fw={700} c="var(--text-primary)">
-                      Kontrak 4 Model Resmi Codeva ServiceHub
-                    </Title>
+                    <Group justify="space-between" align="center">
+                      <Title order={3} size="h5" fw={700} c="var(--text-primary)">
+                        Status & Pengawasan Model Machine Learning
+                      </Title>
+                      <Badge color="codeva" size="sm" variant="light">
+                        {forecastsData?.models.filter((m) => m.status === "READY").length || 0} dari 4 Model Siap
+                      </Badge>
+                    </Group>
                     <Text size="xs" c="dimmed">
-                      Daftar tata kelola model machine learning, versi artefak, dan batasan operasional.
+                      Status fisik berkas artefak biner (.joblib) di server dan pengujian inferensi real-time.
                     </Text>
                   </Stack>
 
                   <Stack gap="md">
-                    {forecastsData?.models.map((m) => (
-                      <Paper
-                        key={m.model_name}
-                        p="md"
-                        radius="md"
-                        withBorder
-                        style={{ backgroundColor: "var(--surface-elevated)" }}
-                      >
-                        <Group justify="space-between" align="flex-start" mb="xs">
-                          <Group gap="xs">
-                            <Text size="sm" fw={700} c="var(--text-primary)">
-                              {m.display_name}
-                            </Text>
-                            <Text size="xs" c="dimmed" style={{ fontFamily: "monospace" }}>
-                              ({m.model_name})
-                            </Text>
+                    {forecastsData?.models.map((m) => {
+                      const isReady = m.status === "READY";
+                      const isIntent = m.model_name === "intent_classifier";
+
+                      return (
+                        <Paper
+                          key={m.model_name}
+                          p="md"
+                          radius="md"
+                          withBorder
+                          style={{
+                            backgroundColor: "var(--surface-elevated)",
+                            borderColor: isReady ? "var(--brand-green)" : "var(--border-subtle)",
+                          }}
+                        >
+                          <Group justify="space-between" align="flex-start" mb="sm">
+                            <Group gap="xs">
+                              <Box
+                                style={{
+                                  width: 10,
+                                  height: 10,
+                                  borderRadius: "50%",
+                                  backgroundColor: isReady ? "#10B981" : "#9CA3AF",
+                                }}
+                              />
+                              <Text size="sm" fw={700} c="var(--text-primary)">
+                                {m.display_name}
+                              </Text>
+                              <Text size="xs" c="dimmed" style={{ fontFamily: "monospace" }}>
+                                ({m.model_name})
+                              </Text>
+                            </Group>
+
+                            <Group gap="xs">
+                              <Badge color="gray" size="xs">
+                                {m.version}
+                              </Badge>
+                              <Badge
+                                color={isReady ? "codeva" : "gray"}
+                                size="xs"
+                                variant={isReady ? "filled" : "light"}
+                              >
+                                {isReady ? "READY (AKTIF DI MEMORI)" : "BELUM DIUNGGAH (NOT DEPLOYED)"}
+                              </Badge>
+                            </Group>
                           </Group>
 
-                          <Group gap="xs">
-                            <Badge color="gray" size="xs">
-                              {m.version}
-                            </Badge>
-                            <Badge
-                              color={m.status === "READY" || m.status === "TRAINED" ? "codeva" : "yellow"}
-                              size="xs"
+                          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm" mb="sm">
+                            <Paper p="xs" radius="sm" style={{ backgroundColor: "var(--surface-card)" }}>
+                              <Text size="xs" c="dimmed">Berkas Artefak:</Text>
+                              <Text size="xs" fw={700} style={{ fontFamily: "monospace" }} c="var(--text-primary)">
+                                {m.artifact_filename}
+                              </Text>
+                            </Paper>
+
+                            <Paper p="xs" radius="sm" style={{ backgroundColor: "var(--surface-card)" }}>
+                              <Text size="xs" c="dimmed">Status di Disk:</Text>
+                              <Text size="xs" fw={700} c={m.file_present ? "var(--brand-green)" : "dimmed"}>
+                                {m.file_present ? `Ditemukan (${m.file_size || "Aktif"})` : "File belum ada di models/"}
+                              </Text>
+                            </Paper>
+
+                            <Paper p="xs" radius="sm" style={{ backgroundColor: "var(--surface-card)" }}>
+                              <Text size="xs" c="dimmed">Terakhir Diperbarui:</Text>
+                              <Text size="xs" fw={600} c="var(--text-secondary)">
+                                {m.modified_at ? new Date(m.modified_at).toLocaleString("id-ID") : "-"}
+                              </Text>
+                            </Paper>
+                          </SimpleGrid>
+
+                          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs" mb="sm">
+                            <Text size="xs" c="dimmed">
+                              Sumber Data Latih: <strong style={{ color: "var(--text-primary)" }}>{m.dataset_source || "-"}</strong>
+                            </Text>
+                            <Text size="xs" c="dimmed">
+                              Metrik Evaluasi:{" "}
+                              <strong style={{ color: isReady ? "var(--brand-green)" : "var(--text-primary)" }}>
+                                {m.metrics && typeof m.metrics === "object" && m.metrics.macro_f1
+                                  ? `Macro F1: ${m.metrics.macro_f1} | Akurasi: ${Math.round((m.metrics.accuracy || 0) * 100)}%`
+                                  : "Belum dievaluasi"}
+                              </strong>
+                            </Text>
+                          </SimpleGrid>
+
+                          <Paper p="xs" radius="sm" mb={isIntent && isReady ? "sm" : 0} style={{ backgroundColor: "var(--surface-card)" }}>
+                            <Text size="xs" c="dimmed" fw={600} mb={2}>
+                              Catatan Operasional & Batasan:
+                            </Text>
+                            <Text size="xs" c="var(--text-secondary)" lh={1.5}>
+                              {m.limitations}
+                            </Text>
+                          </Paper>
+
+                          {/* Interactive Live Inference Box untuk Intent Classifier */}
+                          {isIntent && isReady && (
+                            <Paper
+                              p="sm"
+                              radius="sm"
+                              withBorder
+                              style={{
+                                backgroundColor: "var(--brand-green-tint, rgba(16, 185, 129, 0.05))",
+                                borderColor: "var(--brand-green)",
+                              }}
                             >
-                              {m.status}
-                            </Badge>
-                          </Group>
-                        </Group>
+                              <Stack gap="xs">
+                                <Group justify="space-between">
+                                  <Group gap="xs">
+                                    <Play size={14} style={{ color: "var(--brand-green)" }} />
+                                    <Text size="xs" fw={700} c="var(--brand-green-dark, #065F46)">
+                                      Uji Inferensi Model Langsung (Live Test)
+                                    </Text>
+                                  </Group>
+                                  <Text size="xs" c="dimmed">
+                                    Pipeline: LinearSVC + TF-IDF (1,2)
+                                  </Text>
+                                </Group>
 
-                        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs" mb="xs">
-                          <Text size="xs" c="dimmed">
-                            Artefak Biner: <strong style={{ fontFamily: "monospace", color: "var(--text-primary)" }}>{m.artifact_filename}</strong>
-                          </Text>
-                          <Text size="xs" c="dimmed">
-                            Sumber Dataset: <strong style={{ color: "var(--text-primary)" }}>{m.dataset_source}</strong>
-                          </Text>
-                        </SimpleGrid>
+                                <Group gap="xs" align="flex-end">
+                                  <TextInput
+                                    size="xs"
+                                    style={{ flex: 1 }}
+                                    placeholder="Ketik kalimat pelanggan, contoh: layar laptop bergaris setelah jatuh"
+                                    value={testInput}
+                                    onChange={(e) => setTestInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === "Enter" && handleTestIntent()}
+                                  />
+                                  <Button
+                                    size="xs"
+                                    color="codeva"
+                                    loading={testingIntent}
+                                    onClick={handleTestIntent}
+                                    leftSection={<Play size={12} />}
+                                  >
+                                    Uji Prediksi
+                                  </Button>
+                                </Group>
 
-                        <Paper p="xs" radius="sm" style={{ backgroundColor: "var(--surface-card)" }}>
-                          <Text size="xs" c="dimmed" fw={600} mb={2}>
-                            Keterbatasan & Batas Operasional:
-                          </Text>
-                          <Text size="xs" c="var(--text-secondary)" lh={1.5}>
-                            {m.limitations}
-                          </Text>
+                                {testResult && (
+                                  <Paper p="xs" radius="sm" style={{ backgroundColor: "var(--surface-card)" }}>
+                                    {testResult.error ? (
+                                      <Text size="xs" c="red">
+                                        Galat: {testResult.error}
+                                      </Text>
+                                    ) : (
+                                      <Stack gap={4}>
+                                        <Group justify="space-between">
+                                          <Group gap="xs">
+                                            <Text size="xs" c="dimmed">Hasil Prediksi Intent:</Text>
+                                            <Badge color="codeva" size="sm" variant="filled">
+                                              {testResult.intent}
+                                            </Badge>
+                                          </Group>
+                                          <Text size="xs" c="dimmed" style={{ fontFamily: "monospace" }}>
+                                            Waktu inferensi: {testResult.inference_time_ms} ms
+                                          </Text>
+                                        </Group>
+                                        {testResult.classes && testResult.classes.length > 0 && (
+                                          <Group gap={4} mt={2}>
+                                            <Text size="xs" c="dimmed" mr={4}>Kelas target:</Text>
+                                            {testResult.classes.map((cls: string) => (
+                                              <Badge
+                                                key={cls}
+                                                size="xs"
+                                                variant={cls === testResult.intent ? "filled" : "outline"}
+                                                color={cls === testResult.intent ? "codeva" : "gray"}
+                                              >
+                                                {cls}
+                                              </Badge>
+                                            ))}
+                                          </Group>
+                                        )}
+                                      </Stack>
+                                    )}
+                                  </Paper>
+                                )}
+                              </Stack>
+                            </Paper>
+                          )}
                         </Paper>
-                      </Paper>
-                    ))}
+                      );
+                    })}
                   </Stack>
                 </Stack>
               </AppCard>

@@ -1,0 +1,9 @@
+{
+  "model_name": "service_duration_model",
+  "algorithm": "Ridge",
+  "mae_minutes": 9.0,
+  "rmse_minutes": 10.99,
+  "r2_score": 0.8434,
+  "dataset_size": 1200,
+  "test_size": 240
+}

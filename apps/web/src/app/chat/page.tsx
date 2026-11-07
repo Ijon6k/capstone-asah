@@ -43,45 +43,214 @@ const SUGGESTED_PROMPTS = [
   "Bagaimana syarat klaim garansi servis?",
 ];
 
-function renderFormattedMessage(content: string) {
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-  const parts = [];
+function parseInlineMarkdown(text: string, isCustomer: boolean, keyPrefix: string) {
+  const tokenRegex = /(\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
+  const elements: React.ReactNode[] = [];
   let lastIndex = 0;
-  let match;
+  let match: RegExpExecArray | null;
 
-  while ((match = linkRegex.exec(content)) !== null) {
+  while ((match = tokenRegex.exec(text)) !== null) {
     if (match.index > lastIndex) {
-      parts.push(content.substring(lastIndex, match.index));
+      elements.push(text.substring(lastIndex, match.index));
     }
-    const label = match[1];
-    const href = match[2];
-    parts.push(
-      <Link
-        key={`${match.index}-${href}`}
-        href={href}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 2,
-          fontWeight: 600,
-          color: "var(--brand-green)",
-          textDecoration: "underline",
-          textUnderlineOffset: 2,
-          margin: "0 4px",
-        }}
+
+    const fullMatch = match[0];
+    const linkText = match[2];
+    const linkHref = match[3];
+    const codeText = match[4];
+    const boldText = match[5];
+    const italicText = match[6];
+
+    if (linkText && linkHref) {
+      elements.push(
+        <Link
+          key={`${keyPrefix}-link-${match.index}`}
+          href={linkHref}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 2,
+            fontWeight: 600,
+            color: isCustomer ? "#FFFFFF" : "var(--brand-green)",
+            textDecoration: "underline",
+            textUnderlineOffset: 2,
+            margin: "0 2px",
+          }}
+        >
+          <span>{linkText}</span>
+          <ArrowUpRight size={12} style={{ display: "inline" }} />
+        </Link>
+      );
+    } else if (codeText) {
+      elements.push(
+        <code
+          key={`${keyPrefix}-code-${match.index}`}
+          style={{
+            fontFamily: "monospace",
+            fontSize: "0.85em",
+            padding: "2px 6px",
+            borderRadius: 4,
+            backgroundColor: isCustomer
+              ? "rgba(255, 255, 255, 0.2)"
+              : "var(--surface-elevated, #F3F4F6)",
+            color: isCustomer ? "#FFFFFF" : "var(--text-primary)",
+            border: isCustomer ? "none" : "1px solid var(--border-subtle)",
+          }}
+        >
+          {codeText}
+        </code>
+      );
+    } else if (boldText) {
+      elements.push(
+        <strong
+          key={`${keyPrefix}-bold-${match.index}`}
+          style={{ fontWeight: 700 }}
+        >
+          {boldText}
+        </strong>
+      );
+    } else if (italicText) {
+      elements.push(
+        <em
+          key={`${keyPrefix}-italic-${match.index}`}
+          style={{ fontStyle: "italic" }}
+        >
+          {italicText}
+        </em>
+      );
+    }
+
+    lastIndex = match.index + fullMatch.length;
+  }
+
+  if (lastIndex < text.length) {
+    elements.push(text.substring(lastIndex));
+  }
+
+  return elements.length > 0 ? elements : text;
+}
+
+function renderFormattedMessage(content: string, isCustomer: boolean = false) {
+  const lines = content.split("\n");
+  const blocks: React.ReactNode[] = [];
+
+  lines.forEach((line, lineIndex) => {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      blocks.push(
+        <Box key={`empty-${lineIndex}`} style={{ height: 6 }} />
+      );
+      return;
+    }
+
+    // Header markdown: ###, ##, #
+    const headerMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headerMatch) {
+      const headerText = headerMatch[2];
+      blocks.push(
+        <Text
+          key={`header-${lineIndex}`}
+          fw={700}
+          size="sm"
+          style={{
+            marginTop: 6,
+            marginBottom: 2,
+            color: isCustomer ? "#FFFFFF" : "var(--brand-green-dark, #065F46)",
+          }}
+        >
+          {parseInlineMarkdown(headerText, isCustomer, `h-${lineIndex}`)}
+        </Text>
+      );
+      return;
+    }
+
+    // Bullet list: - item, * item, • item
+    const bulletMatch = trimmed.match(/^([-*•])\s+(.+)$/);
+    if (bulletMatch) {
+      const itemText = bulletMatch[2];
+      blocks.push(
+        <Box
+          key={`bullet-${lineIndex}`}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 8,
+            margin: "2px 0",
+          }}
+        >
+          <Box
+            style={{
+              width: 5,
+              height: 5,
+              borderRadius: "50%",
+              backgroundColor: isCustomer
+                ? "#FFFFFF"
+                : "var(--brand-green, #059669)",
+              marginTop: 7,
+              flexShrink: 0,
+            }}
+          />
+          <Box style={{ flex: 1, lineHeight: 1.6, color: "inherit" }}>
+            {parseInlineMarkdown(itemText, isCustomer, `b-${lineIndex}`)}
+          </Box>
+        </Box>
+      );
+      return;
+    }
+
+    // Numbered list: 1. item, 2. item
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
+    if (numMatch) {
+      const num = numMatch[1];
+      const itemText = numMatch[2];
+      blocks.push(
+        <Box
+          key={`num-${lineIndex}`}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 6,
+            margin: "2px 0",
+          }}
+        >
+          <Text
+            size="xs"
+            fw={700}
+            style={{
+              color: isCustomer
+                ? "#FFFFFF"
+                : "var(--brand-green, #059669)",
+              minWidth: 16,
+              flexShrink: 0,
+            }}
+          >
+            {num}.
+          </Text>
+          <Box style={{ flex: 1, lineHeight: 1.6, color: "inherit" }}>
+            {parseInlineMarkdown(itemText, isCustomer, `n-${lineIndex}`)}
+          </Box>
+        </Box>
+      );
+      return;
+    }
+
+    // Regular line
+    blocks.push(
+      <Box
+        key={`p-${lineIndex}`}
+        style={{ lineHeight: 1.6, color: "inherit", margin: "1px 0" }}
       >
-        <span>{label}</span>
-        <ArrowUpRight size={12} style={{ display: "inline" }} />
-      </Link>
+        {parseInlineMarkdown(trimmed, isCustomer, `p-${lineIndex}`)}
+      </Box>
     );
-    lastIndex = match.index + match[0].length;
-  }
+  });
 
-  if (lastIndex < content.length) {
-    parts.push(content.substring(lastIndex));
-  }
-
-  return parts;
+  return (
+    <Box style={{ display: "flex", flexDirection: "column" }}>
+      {blocks}
+    </Box>
+  );
 }
 
 export default function ChatPage() {
@@ -106,6 +275,17 @@ export default function ChatPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  // Smart Polling: HANYA aktif jika terhubung / menunggu admin manusia (interval 3 detik)
+  useEffect(() => {
+    if (convState === "AI_ACTIVE" || !sessionId) return;
+
+    const interval = setInterval(() => {
+      loadMessages(sessionId);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [convState, sessionId]);
 
   async function loadMessages(sid: string) {
     try {
@@ -407,7 +587,7 @@ export default function ChatPage() {
                     whiteSpace: "pre-wrap",
                   }}
                 >
-                  {renderFormattedMessage(m.content)}
+                  {renderFormattedMessage(m.content, isCustomer)}
                 </Paper>
 
                 {/* Quick Action Navigation Chips */}

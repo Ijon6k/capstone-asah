@@ -146,6 +146,35 @@ def test_synthetic_datasets_integrity():
     print("test_synthetic_datasets_integrity: PASSED (4 synthetic datasets + README verified)")
 
 
+def test_model_artifact_packages():
+    import joblib
+    import pandas as pd
+    artifacts_dir = BASE_DIR / "artifacts"
+    
+    models = [
+        ("intent_classifier", "intent_classifier.joblib"),
+        ("service_duration", "service_duration_model.joblib"),
+        ("service_demand", "service_demand_model.joblib"),
+        ("sparepart_demand", "sparepart_demand_model.joblib"),
+    ]
+    
+    for dir_name, joblib_name in models:
+        model_dir = artifacts_dir / dir_name
+        assert model_dir.exists(), f"Model directory {model_dir} must exist"
+        
+        joblib_path = model_dir / joblib_name
+        assert joblib_path.exists(), f"Joblib artifact {joblib_path} must exist"
+        assert (model_dir / "metadata.json").exists(), f"metadata.json missing in {model_dir}"
+        assert (model_dir / "evaluation.json").exists(), f"evaluation.json missing in {model_dir}"
+        assert (model_dir / "README.md").exists(), f"README.md missing in {model_dir}"
+        
+        # Reload test
+        pipe = joblib.load(joblib_path)
+        assert hasattr(pipe, "predict"), f"Pipeline in {joblib_path} must have predict method"
+
+    print("test_model_artifact_packages: PASSED (4 complete model packages verified & reloaded)")
+
+
 if __name__ == "__main__":
     test_text_cleaner()
     test_benchmark_dataset_integrity()
@@ -153,4 +182,5 @@ if __name__ == "__main__":
     test_notebooks_structure()
     test_model_metadata_contracts()
     test_sklearn_pipeline_if_available()
+    test_model_artifact_packages()
     print("Semua tes assert verifikasi lokal berhasil.")

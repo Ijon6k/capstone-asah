@@ -1,0 +1,9 @@
+{
+  "model_name": "service_demand_model",
+  "algorithm": "HistGradientBoosting",
+  "mae": 1.512,
+  "rmse": 2.066,
+  "wape": 0.3762,
+  "dataset_size": 3284,
+  "test_size": 360
+}

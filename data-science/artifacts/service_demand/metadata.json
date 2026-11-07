@@ -1,0 +1,36 @@
+{
+  "model_name": "service_demand_model",
+  "model_version": "1.0.0",
+  "task_type": "time_series_forecasting",
+  "training_status": "EXPERIMENTAL",
+  "dataset_reference": "service_demand_synthetic.csv",
+  "dataset_type": "synthetic_daily_time_series",
+  "training_date": "2026-11-07",
+  "target_column": "demand_count",
+  "feature_columns": [
+    "service_category",
+    "academic_phase",
+    "day_of_week",
+    "is_weekend",
+    "is_holiday",
+    "promo_active",
+    "lag_1_day",
+    "lag_7_days",
+    "rolling_mean_7d"
+  ],
+  "preprocessing": [
+    "OneHotEncoder",
+    "StandardScaler"
+  ],
+  "algorithm": "HistGradientBoosting",
+  "evaluation_metrics": {
+    "mae": 1.512,
+    "rmse": 2.066,
+    "wape": 0.3762
+  },
+  "limitations": [
+    "Dilatih pada deret waktu sintetis multi-musiman 2024-2026.",
+    "Fluktuasi hari libur nasional mendadak membutuhkan pembaruan kalender eksternal."
+  ],
+  "artifact_filename": "service_demand_model.joblib"
+}

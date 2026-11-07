@@ -1,0 +1,35 @@
+{
+  "model_name": "service_duration_model",
+  "model_version": "1.0.0",
+  "task_type": "regression",
+  "training_status": "EXPERIMENTAL",
+  "dataset_reference": "service_duration_synthetic.csv",
+  "dataset_type": "synthetic_regression",
+  "training_date": "2026-11-07",
+  "target_column": "actual_duration_minutes",
+  "feature_columns": [
+    "device_type",
+    "device_brand",
+    "service_category_code",
+    "service_tier",
+    "service_location",
+    "has_hardware_replacement",
+    "device_age_years",
+    "reported_issue_length"
+  ],
+  "preprocessing": [
+    "OneHotEncoder",
+    "StandardScaler"
+  ],
+  "algorithm": "Ridge",
+  "evaluation_metrics": {
+    "mae_minutes": 9.0,
+    "rmse_minutes": 10.99,
+    "r2_score": 0.8434
+  },
+  "limitations": [
+    "Dilatih pada 1.200 sampel data sintetis; durasi riil bergantung pada kerumitan tak terduga.",
+    "Hasil prediksi adalah estimasi probabilistik dan bukan garansi SLA absolut."
+  ],
+  "artifact_filename": "service_duration_model.joblib"
+}

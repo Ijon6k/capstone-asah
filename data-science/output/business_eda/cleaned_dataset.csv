@@ -1,0 +1,34 @@
+service_id,activity,device_type,service_type,scheduled_time,thermal_paste,package_tier,location_category,delivery_fee_idr,total_estimated_fee_idr,service_notes,status
+SRV-2025-09-001,CR COUNTER,Laptop,CLEANING REPASTA,2025-09-08 11:00:00,MAXTOR,Belom Tentuin,In-Store (Counter Top Cell),0.0,200000.0,Tawarin aja padnya yang bagus,True
+SRV-2025-09-002,CR HOME SERVICE,Laptop,CLEANING REPASTA,2025-09-08 14:00:00,ARCTIC MX6,Next Package,East Jakarta (On-Site),60000.0,310000.0,"Gerbangnya setelah lampu merah pertigaan condet situ. Nanti kabarin aja kalo udah di depan gerbang, di samperin",True
+SRV-2025-09-003,CR home service,Laptop,CLEANING REPASTA,2025-09-09 15:00:00,ARCTIC MX6,Next Package,On-Site (Customer Location),50000.0,300000.0,Suka Booting pas layar ditutup (powerplan kayanya),True
+SRV-2025-09-004,CR  Abis Isya,Laptop,CLEANING REPASTA,2025-09-09 19:20:00,SENDIRI,Belom Tentuin,Campus Area (Gunadarma),0.0,125000.0,Pasta Sendiri (125K) kalo pake pad dari kita 150-180-200. Baut dol,True
+SRV-2025-09-005,CR BEJI,Laptop,CLEANING REPASTA,2025-09-10 14:00:00,ARCTIC MX4,Performance,In-Store / On-Site,30000.0,250000.0,Tidak ada catatan,True
+SRV-2025-09-006,CR BOJONGSARI,Laptop,CLEANING REPASTA,2025-09-11 13:00:00,ARCTIC,Next Package,In-Store (Workshop),0.0,200000.0,Tidak ada catatan,True
+SRV-2025-09-007,CR HOME SERVICE 2 UNIT,Laptop,CLEANING REPASTA,2025-09-13 09:30:00,MAXTOR,Next Package,In-Store / On-Site,80000.0,440000.0,"2 unit, PAGI",True
+SRV-2025-09-008,CR ALFA X,Laptop,CLEANING REPASTA,2025-09-13 15:00:00,ARCTIC MX4,Next Package,Depok Area,20000.0,265000.0,"Ongkos 20, Arctic 220, Pasangin Batre 25K",True
+SRV-2025-09-009,CR + Cloning,Laptop,CLEANING REPASTA,2025-09-13 00:00:00,MAXTOR,Starter,Depok Area,0.0,225000.0,Tidak ada catatan,True
+SRV-2025-09-010,CR Depok,Laptop,CLEANING REPASTA,2025-09-14 10:00:00,ARCTIC MX4,Next Package,Depok Area,30000.0,250000.0,Tidak ada catatan,True
+SRV-2025-09-011,CR DEPOK,Laptop,CLEANING REPASTA,2025-09-14 16:00:00,ARCTIC MX6,Starter,In-Store / On-Site,60000.0,260000.0,Tidak ada catatan,True
+SRV-2025-09-012,Ganti LCD,Laptop,Ganti Part,2025-09-16 00:00:00,Standard / Belom Tentuin,Standard,In-Store (Workshop),0.0,470000.0,Tidak ada catatan,True
+SRV-2025-09-013,CR GRIZZLY,Laptop,CLEANING REPASTA,,KRYOUNOUT,Next Package,Depok Area,0.0,350000.0,Tidak ada catatan,True
+SRV-2025-09-014,CR KATING,Laptop,CLEANING REPASTA,2025-09-17 00:00:00,ARCTIC,Performance,In-Store (Workshop),0.0,200000.0,Tidak ada catatan,True
+SRV-2025-09-015,(reschedule cek tgl) CR + INUL,Laptop,INUL,2025-09-17 20:00:00,ARCTIC MX6,Performance,Depok Area,0.0,300000.0,belom tentuin paket cr + inul,True
+SRV-2025-09-016,CR PC,Laptop,CLEANING REPASTA,2025-09-17 00:00:00,ARCTIC MX4,Next Package,In-Store / On-Site,80000.0,300000.0,"pc lama tapi die gada monitor buat test, JAM BEBAS",True
+SRV-2025-09-017,CR DINING HALL,Acer Aspire a514,CLEANING REPASTA,2025-09-18 10:00:00,MAXTOR,Starter,In-Store / On-Site,0.0,150000.0,"Fannya berisik, kalo emg blg emg harus ganti",True
+SRV-2025-09-018,CR,Vivobook,CLEANING REPASTA,2025-09-18 14:00:00,ARCTIC MX6,Performance,Campus Area (Gunadarma),0.0,300000.0,MINTA BANTU  BERSIHIN BACKCOVER,True
+SRV-2025-09-019,PASANGIN SSD + INUL,Laptop,INUL,2025-09-18 17:00:00,Standard / Belom Tentuin,Standard,Campus Area (Gunadarma),0.0,240000.0,tawarin cleaning repasta ajaaa biar sekalian,True
+SRV-2025-09-020,CR COUNTER,Laptop,CLEANING REPASTA,2025-09-18 00:00:00,MAXTOR,Performance,In-Store (Counter Top Cell),0.0,200000.0,"bebas dia jamnya tentuin aja, kabarin pagi",True
+SRV-2025-09-021,CR + Diagnosa (Reschedule),TUF A15,CLEANING REPASTA,2025-09-20 10:00:00,KRYOUNOUT,Performance,In-Store / On-Site,30000.0,400000.0,"wIFI ILANG, vga ilang,cleaning, speaker sember, lcd glitch",False
+SRV-2025-09-022,PASANG SSD INUL,ROG GL503,INUL,2025-09-20 14:00:00,Standard / Belom Tentuin,Standard,In-Store / On-Site,50000.0,200000.0,"Alamat: Perumahan Bogor Asri Blok AA-7 No.5, Kec. Cibinong, Kel. Nanggewer, Kab. Bogor (TAWARIN CR)",True
+SRV-2025-09-023,CR,ACER SWIFT 3,CLEANING REPASTA,2025-09-23 00:00:00,MAXTOR,Next Package,Depok Area,0.0,180000.0,"awal lenovo bsod, tb tb mau repasta acer swift. belom tentuin jam pasti intinya dia blg abis kerja nanti  berkabar",True
+SRV-2025-09-024,CEK AIO PC + CR,Laptop,Diagnosa,2025-09-26 09:00:00,Standard / Belom Tentuin,Standard,Depok Area,0.0,30000.0,Tidak ada catatan,True
+SRV-2025-09-025,LAPTOP  (SAMA),acer nitro 5,CLEANING REPASTA,2025-09-26 13:00:00,ARCTIC MX6,Starter,Campus Area (UIN),75000.0,375000.0,"Blom nentuin dimananya, nanti chat aja intinya  sekitaran uin (bareng semua)",True
+SRV-2025-09-026,LAPTOP  (SAMA),LOQ 15IAX9,CLEANING REPASTA,2025-09-26 13:00:00,ARCTIC MX6,Starter,Campus Area (UIN),0.0,300000.0,bareng,True
+SRV-2025-09-027,LAPTOP  (SAMA),HP LAPTOP 15 S,CLEANING REPASTA,2025-09-26 13:00:00,ARCTIC MX4,Performance,Campus Area (UIN),0.0,250000.0,bareng,True
+SRV-2025-09-028,CR LAPTOP BERISIK,LENOVO,CLEANING REPASTA,2025-09-27 00:00:00,MAXTOR,Starter,Campus Area (Gunadarma),0.0,150000.0,"keluhan fan brisik, lenovo jadul belum pernah  dibersihin. Kalo fannya minta ganti suruh order online atau titip di kita extra 30%",True
+SRV-2025-09-029,CR GUNDAR JAUH HARI,Laptop,CLEANING REPASTA,2025-09-27 13:00:00,ARCTIC,Next Package,In-Store / On-Site,20000.0,200000.0,Tidak ada catatan,True
+SRV-2025-09-030,CR KELAPA DUA,zenbook,CLEANING REPASTA,2025-09-27 14:00:00,ARCTIC,Performance,Campus Area (Gunadarma),0.0,30000.0,se selesainya yang gundar (kabarin siang) tanyain lagi die sibuk kayanya kalo agak sorean gamau suruh minggu,True
+SRV-2025-09-031,CR + INUL + SOLIDWORKS,Laptop,CLEANING REPASTA,2025-09-27 00:00:00,NOCTUA HT 02,Performance,In-Store / On-Site,120000.0,630000.0,"KOST ATAS NAMA KIKI, solidworks",True
+SRV-2025-09-032,RECALL ROG LIQUID,ROG,CLEANING REPASTA,2025-09-28 15:00:00,Standard / Belom Tentuin,Standard,In-Store (Workshop),0.0,575000.0,Tidak ada catatan,False
+SRV-2025-09-033,CR JAGAKARSA,NITRO V15,CLEANING REPASTA,2025-09-28 12:00:00,ARCTIC MX4,Next Package,In-Store / On-Site,50000.0,270000.0,Tidak ada catatan,True
