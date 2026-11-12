@@ -1,0 +1,117 @@
+# ==============================================================================
+# Codeva ServiceHub — Reverse Proxy Caddyfile
+# Mengamankan ingress publik, memblokir endpoint internal, dan meneruskan rute
+# ==============================================================================
+
+:80 {
+    # Logging JSON terstruktur
+    log {
+        output stdout
+        format json
+    }
+
+    # Header keamanan standar
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # KEAMANAN: Blokir seluruh akses publik ke endpoint internal API & endpoint toko kasir
+    handle /api/v1/internal/* {
+        respond "Access Denied: Internal Service Endpoint" 403
+    }
+    handle /api/v1/shop/* {
+        respond "Access Denied: Private Store Endpoint" 403
+    }
+
+    # Proxy rute API publik ke backend Express
+    handle /api/v1/* {
+        reverse_proxy codeva_api:4000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Proxy rute web publik & aset statis ke frontend Next.js
+    handle /* {
+        reverse_proxy codeva_web:3000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}
+
+# ==============================================================================
+# KONFIGURASI PRODUKSI DENGAN DOMAIN (UNCOMMENT SAAT DEPLOY DI VPS)
+# ==============================================================================
+# Cukup ganti 'codeva.id' dan 'pos.codeva.id' dengan domain resmi Anda.
+# Caddy akan otomatis mendaftarkan dan memperpanjang sertifikat SSL/HTTPS (Let's Encrypt) secara gratis!
+#
+# CARA PAKAI:
+# 1. Hapus/komentari blok ':80' di bagian atas.
+# 2. Hapus tanda '#' pada blok domain di bawah ini.
+# 3. Jalankan 'podman-compose up -d' atau 'caddy reload'.
+#
+# ------------------------------------------------------------------------------
+# 1. DOMAIN UTAMA PELANGGAN (Service Hub Web Portal & API Publik)
+# ------------------------------------------------------------------------------
+# {$APP_DOMAIN:codeva.id}, www.{$APP_DOMAIN:codeva.id} {
+#     log {
+#         output stdout
+#         format json
+#     }
+#     header {
+#         X-Content-Type-Options "nosniff"
+#         X-Frame-Options "DENY"
+#         Referrer-Policy "strict-origin-when-cross-origin"
+#     }
+#
+#     # KEAMANAN: Blokir akses publik dari luar ke endpoint internal toko & AI internal
+#     handle /api/v1/internal/* {
+#         respond "Access Denied: Internal Service Endpoint" 403
+#     }
+#     handle /api/v1/shop/* {
+#         respond "Access Denied: Private Store Endpoint" 403
+#     }
+#
+#     # Teruskan API publik (Tracking, Kalender Booking, Chatbot AI) ke Express
+#     handle /api/v1/* {
+#         reverse_proxy codeva_api:4000
+#     }
+#
+#     # Teruskan tampilan web Next.js pelanggan
+#     handle /* {
+#         reverse_proxy codeva_web:3000
+#     }
+# }
+#
+# ------------------------------------------------------------------------------
+# 2. SUBDOMAIN KHUSUS KASIR & TOKO (Dashboard Internal POS, Stok & Finansial)
+# ------------------------------------------------------------------------------
+# {$POS_DOMAIN:pos.codeva.id} {
+#     log {
+#         output stdout
+#         format json
+#     }
+#     header {
+#         X-Content-Type-Options "nosniff"
+#         X-Frame-Options "SAMEORIGIN"
+#         Referrer-Policy "strict-origin-when-cross-origin"
+#     }
+#
+#     # Di subdomain kasir ini, rute toko DIIZINKAN untuk dipanggil oleh frontend kasir
+#     handle /api/* {
+#         reverse_proxy codeva_api:4000
+#     }
+#
+#     # Teruskan ke dashboard internal toko (Nginx Alpine)
+#     handle /* {
+#         reverse_proxy codeva_internal_web:80
+#     }
+# }
+

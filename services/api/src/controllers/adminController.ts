@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { query } from "../config/database.ts";
+import { sendWhatsAppMessage } from "../integrations/whatsapp/whatsappService.ts";
 import { adminReplySchema } from "../validators/index.ts";
 
 // 1. Ambil daftar percakapan pelanggan (urut waktu terbaru)
@@ -106,6 +107,54 @@ export async function takeoverConversation(
 }
 
 // 4. Admin mengirim pesan balasan manual ke pelanggan
+/**
+ * Fetch channel and latest WhatsApp reply target (`replyChatId` for @lid or phone).
+ */
+async function getConversationDeliveryInfo(conversationId: string): Promise<{
+  id: string;
+  channel: string;
+  replyTarget: string;
+} | null> {
+  const rows = await query(
+    `SELECT c.id, c.channel, c.external_user_id,
+            (
+              SELECT metadata->>'replyChatId'
+              FROM messages
+              WHERE conversation_id = c.id
+                AND metadata ? 'replyChatId'
+              ORDER BY created_at DESC
+              LIMIT 1
+            ) AS reply_chat_id
+     FROM conversations c
+     WHERE c.id = $1`,
+    [conversationId]
+  );
+
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    channel: row.channel,
+    replyTarget: row.reply_chat_id || row.external_user_id,
+  };
+}
+
+/**
+ * Forward an admin or system message to WhatsApp when the conversation originated there.
+ */
+async function dispatchWhatsAppIfApplicable(
+  conv: { channel: string; replyTarget: string },
+  text: string,
+  contextLabel: string
+): Promise<boolean | null> {
+  if (conv.channel !== "WHATSAPP") return null;
+  const sendRes = await sendWhatsAppMessage(conv.replyTarget, text);
+  if (!sendRes.sent) {
+    console.warn(`[${contextLabel} -> WhatsApp Warning] ${sendRes.error}`);
+  }
+  return sendRes.sent;
+}
+
 export async function sendAdminMessage(
   req: Request,
   res: Response,
@@ -114,6 +163,12 @@ export async function sendAdminMessage(
   try {
     const { id } = req.params;
     const validated = adminReplySchema.parse(req.body);
+
+    const conv = await getConversationDeliveryInfo(id);
+    if (!conv) {
+      res.status(404).json({ success: false, message: "Percakapan tidak ditemukan." });
+      return;
+    }
 
     const inserted = await query(
       `INSERT INTO messages (conversation_id, sender_type, content)
@@ -129,6 +184,12 @@ export async function sendAdminMessage(
       [id]
     );
 
+    const whatsappDelivered = await dispatchWhatsAppIfApplicable(
+      conv,
+      validated.content,
+      "Admin Reply"
+    );
+
     res.json({
       success: true,
       message: "Pesan balasan berhasil terkirim.",
@@ -136,6 +197,7 @@ export async function sendAdminMessage(
         id: inserted[0].id,
         content: validated.content,
         createdAt: inserted[0].created_at,
+        whatsappDelivered,
       },
     });
   } catch (error) {
@@ -151,6 +213,11 @@ export async function resolveConversation(
 ): Promise<void> {
   try {
     const { id } = req.params;
+    const conv = await getConversationDeliveryInfo(id);
+    if (!conv) {
+      res.status(404).json({ success: false, message: "Percakapan tidak ditemukan." });
+      return;
+    }
 
     await query(
       `UPDATE conversations
@@ -167,10 +234,16 @@ export async function resolveConversation(
       [id, closingMsg]
     );
 
+    const whatsappDelivered = await dispatchWhatsAppIfApplicable(
+      conv,
+      closingMsg,
+      "Admin Resolve"
+    );
+
     res.json({
       success: true,
       message: "Percakapan telah ditandai selesai.",
-      data: { conversationId: id, state: "RESOLVED" },
+      data: { conversationId: id, state: "RESOLVED", whatsappDelivered },
     });
   } catch (error) {
     next(error);

@@ -1,0 +1,33 @@
+# ==============================================================================
+# Override Compose — Build Lokal dari Source Dockerfile (Development / Release)
+# ==============================================================================
+# Jalankan dari root repository:
+#   podman-compose -f compose.yaml -f docker/compose.build.yaml build
+#   podman-compose -f compose.yaml -f docker/compose.build.yaml up -d
+#   (tambahkan -f compose.waha.yaml jika ingin menjalankan WAHA sekaligus)
+# ==============================================================================
+
+services:
+  codeva_web:
+    pull_policy: never
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+
+  codeva_internal_web:
+    pull_policy: never
+    build:
+      context: ./CodevaDashboard
+      dockerfile: Dockerfile
+
+  codeva_api:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+
+  codeva_ai:
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: services/ai/Dockerfile

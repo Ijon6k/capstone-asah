@@ -45,3 +45,15 @@ export function requireAdminAuth(req: Request, res: Response, next: NextFunction
     });
   }
 }
+
+export function requireFounderRole(req: Request, res: Response, next: NextFunction): void {
+  const role = String(req.user?.role || "").toUpperCase();
+  if (role !== "FOUNDER" && role !== "SUPER_ADMIN") {
+    res.status(403).json({
+      success: false,
+      message: "Akses ditolak: Menu finansial ini hanya tersedia untuk akun Founder / Super Admin.",
+    });
+    return;
+  }
+  next();
+}

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   Box,
   Stack,
@@ -33,7 +32,6 @@ import {
   Calendar,
   Wrench,
   Plus,
-  BarChart3,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -73,9 +71,9 @@ export default function AdminInboxPage() {
     checkAuth();
   }, []);
 
-  // Polling chat masuk otomatis setiap 4 detik saat admin membuka tab live-chat
+  // Polling chat masuk otomatis setiap 4 detik saat admin membuka tab Percakapan
   useEffect(() => {
-    if (activeTab !== "live-chat" || !currentUser) return;
+    if (activeTab !== "chats" || !currentUser) return;
 
     const interval = setInterval(() => {
       loadConversations();
@@ -159,7 +157,7 @@ export default function AdminInboxPage() {
 
   async function loadTechnicians() {
     try {
-      const res = await fetch("/api/v1/technicians?active=false");
+      const res = await fetch("/api/v1/admin/technicians");
       const data = await res.json();
       if (res.ok && data.success) {
         setTechnicians(data.data);
@@ -361,16 +359,6 @@ export default function AdminInboxPage() {
               </Group>
 
               <Group gap="xs">
-                <Button
-                  component={Link}
-                  href="/admin/analytics"
-                  variant="light"
-                  color="codeva"
-                  size="xs"
-                  leftSection={<BarChart3 size={14} />}
-                >
-                  Owner Analytics
-                </Button>
                 <Tooltip label="Keluar dari Konsol" withArrow>
                   <ActionIcon
                     variant="subtle"
@@ -502,7 +490,7 @@ export default function AdminInboxPage() {
                                       }}
                                     />
                                     <Text size="xs" fw={700} c="var(--text-primary)" truncate>
-                                      {c.externalUserId}
+                                      {c.sessionId || c.externalUserId}
                                     </Text>
                                   </Group>
                                   <Text size="xs" c="dimmed" truncate>
@@ -534,7 +522,7 @@ export default function AdminInboxPage() {
                         <Group justify="space-between" pb="xs" mb="xs" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                           <Group gap="xs">
                             <Text size="xs" fw={700} c="var(--text-primary)">
-                              Sesi: {selectedConv.externalUserId}
+                              Sesi: {selectedConv.sessionId || selectedConv.externalUserId}
                             </Text>
                             <Badge color="gray" size="xs">
                               {selectedConv.state}
@@ -797,6 +785,11 @@ export default function AdminInboxPage() {
                             <Text size="sm" fw={800} c="codeva.6" style={{ fontFamily: "monospace" }}>
                               {b.booking_number}
                             </Text>
+                            {b.ticket_number && (
+                              <Badge color="gray" variant="outline" size="xs" style={{ fontFamily: "monospace" }}>
+                                {b.ticket_number}
+                              </Badge>
+                            )}
                             <Text size="xs" fw={600} c="var(--text-primary)">
                               {b.customer_name}
                             </Text>

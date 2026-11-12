@@ -25,7 +25,6 @@ import {
   Calendar,
   HelpCircle,
   RotateCcw,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 
@@ -39,7 +38,7 @@ interface ChatMessage {
 const SUGGESTED_PROMPTS = [
   "Cek ketersediaan teknisi besok",
   "Berapa estimasi biaya deep clean & thermal paste?",
-  "Lacak status tanda terima SRV-2026-0042",
+  "Bagaimana cara melacak tiket servis TKT-...?",
   "Bagaimana syarat klaim garansi servis?",
 ];
 
@@ -364,6 +363,16 @@ export default function ChatPage() {
           createdAt: new Date().toISOString(),
         };
         setMessages((prev) => [...prev, botReply]);
+      } else {
+        const warnMsg: ChatMessage = {
+          id: "warn_" + Date.now(),
+          senderType: "SYSTEM",
+          content:
+            data?.message ||
+            "Permintaan tidak dapat diproses saat ini. Mohon tunggu sebentar dan coba lagi.",
+          createdAt: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, warnMsg]);
       }
     } catch {
       const errMsg: ChatMessage = {
@@ -655,7 +664,7 @@ export default function ChatPage() {
             >
               <Loader size="xs" color="codeva" />
               <Text size="xs" c="dimmed">
-                Menyusun jawaban faktual...
+                Sedang mengetik...
               </Text>
             </Paper>
           </Box>

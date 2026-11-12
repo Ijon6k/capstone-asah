@@ -31,6 +31,28 @@ export async function listTechnicians(req: Request, res: Response, next: NextFun
   }
 }
 
+export async function listAdminTechnicians(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const activeOnly = req.query.active === "true";
+    const sql = `
+      SELECT t.id, t.full_name, t.email, t.phone, t.title, t.skills, t.is_active, t.max_daily_capacity,
+             t.created_at, t.updated_at,
+             COUNT(DISTINCT s.id) AS schedule_days_count,
+             COUNT(DISTINCT b.id) FILTER (WHERE b.booking_date >= CURRENT_DATE AND b.status IN ('PENDING', 'CONFIRMED')) AS upcoming_bookings_count
+      FROM technicians t
+      LEFT JOIN technician_schedules s ON s.technician_id = t.id AND s.is_active = TRUE
+      LEFT JOIN bookings b ON b.technician_id = t.id
+      WHERE ($1::boolean IS FALSE OR t.is_active = TRUE)
+      GROUP BY t.id
+      ORDER BY t.is_active DESC, t.full_name ASC
+    `;
+    const rows = await query(sql, [activeOnly]);
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getTechnician(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { id } = req.params;

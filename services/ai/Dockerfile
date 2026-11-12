@@ -1,19 +1,20 @@
 # Containerfile for FastAPI AI Service
+# Build from repository root:
+#   docker build -f services/ai/Dockerfile -t codeva-ai:latest .
 FROM python:3.12-slim
 
 WORKDIR /app
 
-# Atur environment variabel
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8000
 
-# Install dependencies
-COPY requirements.txt .
+COPY services/ai/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Salin aplikasi
-COPY app/ ./app/
+COPY services/ai/app/ ./app/
+COPY models/ /app/models/
+COPY knowledge/ /app/knowledge/
 
 EXPOSE 8000
 

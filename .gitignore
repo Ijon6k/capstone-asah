@@ -5,6 +5,12 @@ node_modules/
 bun.lockb
 bun.lock
 
+# External forked frontend repository (managed separately)
+CodevaDashboard/
+
+# TypeScript build info cache
+*.tsbuildinfo
+
 # Python / AI / Data Science
 __pycache__/
 *.py[cod]

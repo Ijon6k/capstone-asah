@@ -7,6 +7,7 @@ import {
   Box,
   Stack,
   Group,
+  Grid,
   SimpleGrid,
   Title,
   Text,
@@ -201,9 +202,9 @@ function ComplaintsContent() {
         </AppCard>
       ) : (
         /* Form & Policy Layout */
-        <SimpleGrid cols={{ base: 1, md: 12 }} spacing="xl">
+        <Grid gutter="xl">
           {/* Main Form (8 Cols) */}
-          <Box style={{ gridColumn: "span 8" }}>
+          <Grid.Col span={{ base: 12, md: 8 }}>
             <AppCard p="lg">
               <form onSubmit={form.onSubmit(handleFormSubmit)}>
                 <Stack gap="md">
@@ -221,7 +222,7 @@ function ComplaintsContent() {
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                     <TextInput
                       label="Nama Lengkap Pelanggan"
-                      placeholder="Contoh: Budi Santoso"
+                      placeholder="Masukkan nama lengkap"
                       required
                       key={form.key("customerName")}
                       {...form.getInputProps("customerName")}
@@ -229,7 +230,7 @@ function ComplaintsContent() {
 
                     <TextInput
                       label="Nomor WhatsApp / Telepon Aktif"
-                      placeholder="Contoh: 081234567890"
+                      placeholder="Contoh: 0812xxxxxxxx"
                       required
                       key={form.key("customerPhone")}
                       {...form.getInputProps("customerPhone")}
@@ -238,9 +239,9 @@ function ComplaintsContent() {
 
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                     <TextInput
-                      label="Nomor Nota Servis (Jika Ada)"
-                      placeholder="Contoh: SRV-2026-0042"
-                      description="Kosongkan bila belum memiliki nota servis"
+                      label="Nomor Nota / Tiket Servis (Jika Ada)"
+                      placeholder="Contoh: TKT-7B29E1 atau BKG-..."
+                      description="Kosongkan bila belum memiliki nomor tiket"
                       key={form.key("serviceNumber")}
                       {...form.getInputProps("serviceNumber")}
                       styles={{
@@ -266,7 +267,7 @@ function ComplaintsContent() {
 
                   <Textarea
                     label="Uraian Detail Kendala yang Terjadi"
-                    placeholder="Jelaskan secara spesifik kronologi masalah, gejala yang dialami, dan kapan kendala tersebut muncul kembali..."
+                    placeholder="Jelaskan kronologi masalah, gejala yang dialami, dan kapan kendala muncul kembali..."
                     required
                     minRows={4}
                     key={form.key("description")}
@@ -281,55 +282,58 @@ function ComplaintsContent() {
                       loading={loading}
                       leftSection={<MessageSquareQuote size={18} />}
                     >
-                      Kirimkan Laporan Kendala
+                      Kirim Laporan Kendala
                     </Button>
                   </Group>
                 </Stack>
               </form>
             </AppCard>
-          </Box>
+          </Grid.Col>
 
           {/* SLA & Warranty Sidebox (4 Cols) */}
-          <Box style={{ gridColumn: "span 4" }}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
             <Stack gap="md">
               <AppCard p="lg">
                 <Stack gap="xs">
                   <Group gap="xs">
                     <ShieldAlert size={18} style={{ color: "var(--brand-green)" }} />
                     <Title order={3} size="h6" fw={700} c="var(--text-primary)">
-                      Komitmen Penanganan Kami
+                      Ketentuan Penanganan & Garansi
                     </Title>
                   </Group>
                   <Text size="xs" c="dimmed" lh={1.6}>
-                    Semua keluhan dicatat secara transparan di sistem database resmi Codeva dan langsung dimonitor oleh manajemen teknis.
+                    Setiap laporan tercatat langsung di antrean admin dan ditindaklanjuti sesuai masa garansi nota servis.
                   </Text>
                   <Stack gap={6} mt={4} style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
                     <Text size="xs">
-                      • <strong>Respon Cepat:</strong> Maksimal 1x24 jam kerja sejak laporan diterima.
+                      • <strong>Respon Awal:</strong> Maksimal 1x24 jam kerja setelah laporan diterima.
                     </Text>
                     <Text size="xs">
-                      • <strong>Antrean Prioritas:</strong> Unit langsung diperiksa di meja kerja tanpa mengantre ulang.
+                      • <strong>Pemeriksaan Ulang:</strong> Unit diperiksa di meja teknisi sesuai antrean prioritas garansi.
                     </Text>
                     <Text size="xs">
-                      • <strong>Bebas Biaya:</strong> Gratis perbaikan ulang jika kerusakan masih dalam masa garansi resmi.
+                      • <strong>Bebas Biaya:</strong> Gratis perbaikan ulang bila kendala tercakup masa garansi resmi.
                     </Text>
                   </Stack>
                 </Stack>
               </AppCard>
 
               <AppCard p="md" style={{ backgroundColor: "var(--surface-elevated)" }}>
-                <Stack gap={4}>
+                <Stack gap={6}>
                   <Text size="xs" fw={700} c="var(--text-primary)">
-                    Butuh Bantuan Mendesak?
+                    Butuh Respon Langsung?
                   </Text>
                   <Text size="xs" c="dimmed" lh={1.5}>
-                    Hubungi langsung saluran outlet kami di <strong>(021) 8089-2244</strong> atau kunjungi meja layanan kami di Gedung IT Hub Lt. 1.
+                    Hubungi staf layanan kami melalui halaman Live Chat (ketik <strong>0</strong>) atau kunjungi outlet pada jam operasional Senin–Sabtu, 10.00–22.00 WIB.
                   </Text>
+                  <Button component={Link} href="/chat" variant="light" color="codeva" size="xs" mt={4}>
+                    Buka Live Chat Admin
+                  </Button>
                 </Stack>
               </AppCard>
             </Stack>
-          </Box>
-        </SimpleGrid>
+          </Grid.Col>
+        </Grid>
       )}
     </PageContainer>
   );

@@ -7,6 +7,7 @@ import {
   Box,
   Stack,
   Group,
+  Grid,
   SimpleGrid,
   Title,
   Text,
@@ -14,7 +15,6 @@ import {
   Button,
   Alert,
   Timeline,
-  ThemeIcon,
   Badge,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -111,28 +111,23 @@ function TrackingContent() {
     executeSearch(values.serviceNumber, values.phoneLast4);
   }
 
-  function applyPreset(sn: string, p: string) {
-    form.setValues({ serviceNumber: sn, phoneLast4: p });
-    executeSearch(sn, p);
-  }
-
   return (
     <PageContainer>
       <PageHeader
         eyebrow="Pelacakan Servis"
         title="Lacak Status Nota Servis"
-        description="Pantau perkembangan pengerjaan unit laptop, catatan teknisi meja kerja, dan estimasi waktu selesai secara transparan."
+        description="Pantau perkembangan pengerjaan unit laptop, catatan teknisi, dan estimasi waktu selesai."
       />
 
       <Stack gap="xl">
         {/* Search Bar Form Card */}
         <AppCard p="lg">
           <form onSubmit={form.onSubmit(handleFormSubmit)}>
-            <SimpleGrid cols={{ base: 1, sm: 12 }} spacing="md">
-              <Box style={{ gridColumn: "span 6" }}>
+            <Grid gutter="md" align="flex-end">
+              <Grid.Col span={{ base: 12, sm: 6 }}>
                 <TextInput
-                  label="Nomor Tanda Terima Servis"
-                  placeholder="Contoh: SRV-2026-0042"
+                  label="Nomor Tiket / Booking"
+                  placeholder="Contoh: TKT-7B29E1 atau BKG-20261112-0001"
                   required
                   key={form.key("serviceNumber")}
                   {...form.getInputProps("serviceNumber")}
@@ -145,12 +140,12 @@ function TrackingContent() {
                     },
                   }}
                 />
-              </Box>
+              </Grid.Col>
 
-              <Box style={{ gridColumn: "span 3" }}>
+              <Grid.Col span={{ base: 12, sm: 3 }}>
                 <TextInput
                   label="4 Digit Terakhir No. HP"
-                  placeholder="Contoh: 7890"
+                  placeholder="Contoh: 0216"
                   maxLength={4}
                   required
                   key={form.key("phoneLast4")}
@@ -164,15 +159,9 @@ function TrackingContent() {
                     },
                   }}
                 />
-              </Box>
+              </Grid.Col>
 
-              <Box
-                style={{
-                  gridColumn: "span 3",
-                  display: "flex",
-                  alignItems: "flex-end",
-                }}
-              >
+              <Grid.Col span={{ base: 12, sm: 3 }}>
                 <Button
                   type="submit"
                   color="codeva"
@@ -182,42 +171,9 @@ function TrackingContent() {
                 >
                   Periksa Status
                 </Button>
-              </Box>
-            </SimpleGrid>
+              </Grid.Col>
+            </Grid>
           </form>
-
-          {/* Preset helper for quick testing */}
-          <Group
-            gap="xs"
-            mt="md"
-            pt="sm"
-            style={{
-              borderTop: "1px solid var(--border-subtle)",
-              fontSize: "12px",
-            }}
-          >
-            <Text size="xs" c="dimmed">
-              Coba nota sampel:
-            </Text>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="compact-xs"
-              onClick={() => applyPreset("SRV-2026-0042", "7890")}
-              style={{ fontFamily: "monospace" }}
-            >
-              SRV-2026-0042 (7890)
-            </Button>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="compact-xs"
-              onClick={() => applyPreset("SRV-2026-0089", "4321")}
-              style={{ fontFamily: "monospace" }}
-            >
-              SRV-2026-0089 (4321)
-            </Button>
-          </Group>
         </AppCard>
 
         {/* Error Callout */}
@@ -319,7 +275,7 @@ function TrackingContent() {
                     </Text>
                     <Text size="sm" c="var(--text-primary)" lh={1.5}>
                       {result.technicianNotes ||
-                        "Unit sedang dalam penanganan teknisi laboratorium."}
+                        "Unit sedang ditangani oleh teknisi kami."}
                     </Text>
                   </Box>
                 </SimpleGrid>
@@ -398,9 +354,9 @@ function TrackingContent() {
                         </Group>
                       }
                     >
-                      {item.note && (
+                      {(item.publicNote || item.note) && (
                         <Text size="xs" c="dimmed" mt={4}>
-                          {item.note}
+                          {item.publicNote || item.note}
                         </Text>
                       )}
                     </Timeline.Item>

@@ -163,7 +163,110 @@ export class CodevaInternalAdapter {
       }
     }
 
-    // 2. Standalone Mode: Query Database Lokal PostgreSQL
+    // 2. Cek Master Database service_tickets (Tiket Riil Toko Internal & Online Booking)
+    const ticketRows = await query(
+      `SELECT st.id, COALESCE(st.ticket_number, 'TKT-' || UPPER(SUBSTRING(st.id::text, 31, 6))) as ticket_code,
+              b.booking_number,
+              COALESCE(st.guest_name, m.name, 'Pelanggan') as customer_name,
+              COALESCE(st.guest_phone, m.phone, '') as customer_phone,
+              st.device_model, st.activity_name, st.notes, st.status,
+              st.technician_name,
+              st.created_at, st.updated_at, st.completed_at, st.scheduled_at
+       FROM service_tickets st
+       LEFT JOIN members m ON st.member_id = m.id
+       LEFT JOIN bookings b ON st.booking_id = b.id
+       WHERE UPPER(st.ticket_number) = UPPER($1)
+          OR UPPER(b.booking_number) = UPPER($1)
+          OR (st.ticket_number IS NULL AND 'TKT-' || UPPER(SUBSTRING(st.id::text, 31, 6)) = UPPER($1))
+       LIMIT 1`,
+      [serviceNumber]
+    );
+
+    if (ticketRows.length > 0) {
+      const ticket = ticketRows[0];
+      const cleanPhone = String(ticket.customer_phone || "").replace(/\D/g, "");
+      if (!cleanPhone || !cleanPhone.endsWith(phoneLast4)) {
+        return {
+          success: false,
+          error: "Nomor tanda terima atau 4 digit nomor telepon tidak sesuai. Mohon cek kembali nota kamu ya.",
+          statusCode: 403,
+        };
+      }
+
+      // Ambil linimasa dinamis dari ticket_timeline
+      const timelineRows = await query(
+        `SELECT title, note, status_snapshot as status, created_at
+         FROM ticket_timeline
+         WHERE ticket_id = $1
+         ORDER BY created_at ASC`,
+        [ticket.id]
+      );
+
+      const statusMap: Record<string, string> = {
+        "Scheduled": "RECEIVED",
+        "In Progress": "IN_PROGRESS",
+        "Ready for Pickup": "READY_FOR_PICKUP",
+        "Completed": "COMPLETED",
+        "Billed": "COMPLETED",
+        "Cancelled": "CANCELLED",
+      };
+
+      const normalizedStatus = statusMap[ticket.status] || ticket.status;
+
+      let history = timelineRows.map((t: any) => ({
+        status: statusMap[t.status] || t.status,
+        label: t.title || PUBLIC_STATUS_LABELS[t.status] || t.status,
+        publicNote: t.note || null,
+        timestamp: t.created_at,
+      }));
+
+      // Jika belum ada timeline tersimpan, buatkan sintesis dari waktu buat dan update
+      if (history.length === 0) {
+        history.push({
+          status: "RECEIVED",
+          label: "Unit Diterima di Outlet Codeva",
+          publicNote: `Aktivitas servis: ${ticket.activity_name}`,
+          timestamp: ticket.created_at,
+        });
+        if (ticket.status !== "Scheduled") {
+          history.push({
+            status: normalizedStatus,
+            label: PUBLIC_STATUS_LABELS[normalizedStatus] || ticket.status,
+            publicNote: ticket.notes || "Unit dalam penanganan meja kerja teknisi.",
+            timestamp: ticket.updated_at || ticket.created_at,
+          });
+        }
+      }
+
+      const sanitizedTicket: SanitizedTrackingResult = {
+        serviceNumber: ticket.ticket_code,
+        customerMaskedName: maskCustomerName(ticket.customer_name),
+        device: {
+          type: "Laptop / Gadget",
+          brand: "Original",
+          model: ticket.device_model || "Perangkat Servis",
+          reportedIssue: ticket.activity_name + (ticket.notes ? ` (${ticket.notes})` : ""),
+        },
+        currentStatus: normalizedStatus,
+        statusLabel: PUBLIC_STATUS_LABELS[normalizedStatus] || ticket.status,
+        publicProgressNote: ticket.notes || "Pengerjaan sedang berlangsung sesuai standar operasional Codeva.",
+        estimatedCompletion: ticket.scheduled_at,
+        receivedAt: ticket.created_at,
+        completedAt: ticket.completed_at,
+        dataSource: "LOCAL_STANDALONE",
+        history,
+      };
+
+      await this.logAudit("TRACKING_LOOKUP_SERVICE_TICKET", ticket.ticket_code, clientIp);
+
+      return {
+        success: true,
+        data: sanitizedTicket,
+        statusCode: 200,
+      };
+    }
+
+    // 3. Fallback Legacy: Query Tabel services
     const rows = await query(
       `SELECT s.id, s.service_number, s.device_type, s.device_brand, s.device_model,
               s.reported_issue, s.current_status, s.estimated_completion,

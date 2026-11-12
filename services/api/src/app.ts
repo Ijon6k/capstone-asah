@@ -8,6 +8,9 @@ import { errorHandler } from "./middleware/errorHandler.ts";
 export const app = express();
 const PORT = process.env.PORT || 4000;
 
+// Percayai header proxy (X-Forwarded-For) dari Caddy/Nginx agar req.ip akurat
+app.set("trust proxy", 1);
+
 // Middleware Keamanan & Parser
 app.use(helmet());
 app.use(
@@ -17,7 +20,14 @@ app.use(
   })
 );
 app.use(cookieParser());
-app.use(express.json({ limit: "2mb" }));
+app.use(
+  express.json({
+    limit: "2mb",
+    verify: (req: any, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
 // Ingress Rute Utama API

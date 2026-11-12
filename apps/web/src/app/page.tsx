@@ -10,22 +10,15 @@ import {
   Title,
   Text,
   Button,
-  Badge,
   ThemeIcon,
-  Accordion,
 } from "@mantine/core";
 import {
-  Wrench,
   Calendar,
   Clock,
   ShieldCheck,
   CheckCircle2,
-  ArrowRight,
-  Cpu,
-  Laptop,
-  HelpCircle,
   Search,
-  Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import {
   PageContainer,
@@ -48,7 +41,7 @@ export default function HomePage() {
     {
       title: "Deep Cleaning & Thermal Paste",
       description:
-        "Pembersihan debu kipas pendingin, heatsink, dan penggantian pasta termal kualitas standar lab agar laptop tidak overheat.",
+        "Pembersihan debu kipas pendingin, heatsink, dan penggantian pasta termal pilihan agar suhu laptop tetap stabil.",
       priceEstimate: "Rp75.000 flat",
       duration: "60 menit",
       badge: "Perawatan Rutin",
@@ -111,17 +104,7 @@ export default function HomePage() {
         py={{ base: 48, md: 72 }}
       >
         <PageContainer>
-          <Stack gap="xl" style={{ maxWidth: 760 }}>
-            <Badge
-              color="codeva"
-              variant="light"
-              size="md"
-              radius="sm"
-              style={{ width: "fit-content" }}
-            >
-              Pusat Servis Komputer & Laptop
-            </Badge>
-
+          <Stack gap="lg" style={{ maxWidth: 740 }}>
             <Title
               order={1}
               size="h1"
@@ -137,7 +120,7 @@ export default function HomePage() {
             </Title>
 
             <Text size="lg" c="dimmed" lh={1.6} style={{ maxWidth: 620 }}>
-              Mulai dari pemeriksaan perangkat hingga estimasi biaya, kamu tahu apa yang perlu dilakukan sebelum servis dimulai. Tanpa biaya tersembunyi, dengan teknisi bersertifikasi dan garansi resmi tertulis.
+              Mulai dari pemeriksaan unit hingga estimasi biaya, Anda mengetahui rincian tindakan dan harga sebelum pengerjaan dimulai. Ditangani teknisi berpengalaman dengan garansi tertulis.
             </Text>
 
             <Group gap="sm" mt="xs">
@@ -175,7 +158,7 @@ export default function HomePage() {
               <Group gap={8}>
                 <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
                 <Text size="xs" fw={600} c="var(--text-primary)">
-                  Diagnosa di Meja Meja Kasir
+                  Pemeriksaan Langsung di Meja
                 </Text>
               </Group>
               <Group gap={8}>
@@ -187,7 +170,7 @@ export default function HomePage() {
               <Group gap={8}>
                 <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
                 <Text size="xs" fw={600} c="var(--text-primary)">
-                  Garansi Resmi 30–90 Hari
+                  Garansi Tertulis 30–90 Hari
                 </Text>
               </Group>
             </Group>
@@ -361,8 +344,8 @@ export default function HomePage() {
                 <Button component={Link} href="/calendar" size="md" color="codeva" leftSection={<Calendar size={18} />}>
                   Pilih Jadwal Servis
                 </Button>
-                <Button component={Link} href="/chat" size="md" variant="default" leftSection={<Sparkles size={16} />}>
-                  Konsultasi AI
+                <Button component={Link} href="/chat" size="md" variant="default" leftSection={<MessageSquare size={16} />}>
+                  Tanya Asisten
                 </Button>
               </Group>
             </Group>

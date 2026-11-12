@@ -1,0 +1,39 @@
+# ==============================================================================
+# Opsional WhatsApp Self-Hosted Gateway (WAHA Core via Scan QR)
+# ==============================================================================
+# Gunakan hanya jika WHATSAPP_PROVIDER=waha di .env:
+#   docker compose -f compose.yaml -f compose.waha.yaml up -d
+# (atau ganti 'docker compose' dengan 'podman-compose')
+#
+# Untuk mematikan WAHA saat beralih ke mode disabled / fonnte / meta:
+#   docker compose -f compose.yaml -f compose.waha.yaml stop codeva_waha
+# ==============================================================================
+
+services:
+  codeva_waha:
+    image: docker.io/devlikeapro/waha:latest
+    container_name: codeva_waha
+    restart: unless-stopped
+    ports:
+      - "${WAHA_PORT:-38085}:3000"
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WAHA_DASHBOARD_ENABLED=true
+      - WAHA_DASHBOARD_USERNAME=${WAHA_DASHBOARD_USERNAME:-admin}
+      - WAHA_DASHBOARD_PASSWORD=${WAHA_DASHBOARD_PASSWORD}
+      - WHATSAPP_SWAGGER_ENABLED=true
+      - WHATSAPP_SWAGGER_USERNAME=${WAHA_DASHBOARD_USERNAME:-admin}
+      - WHATSAPP_SWAGGER_PASSWORD=${WAHA_DASHBOARD_PASSWORD}
+      - WAHA_LOG_LEVEL=info
+      - WHATSAPP_DEFAULT_ENGINE=${WAHA_ENGINE:-NOWEB}
+      - WHATSAPP_HOOK_URL=http://codeva-api:4000/api/v1/webhooks/waha
+      - WHATSAPP_HOOK_EVENTS=message
+      - WHATSAPP_HOOK_HMAC_KEY=${WAHA_WEBHOOK_HMAC_KEY}
+    volumes:
+      - waha_sessions:/app/.sessions
+    networks:
+      - codeva-net
+
+volumes:
+  waha_sessions:
+

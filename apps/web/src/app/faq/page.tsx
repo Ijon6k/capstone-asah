@@ -55,7 +55,7 @@ const STATIC_FALLBACK_FAQS: FaqItem[] = [
     category: "Tarif & Biaya",
     question: "Berapa perkiraan tarif servis pembersihan debu & ganti thermal paste?",
     answer:
-      "Biaya deep cleaning kipas pendingin dan penggantian thermal paste kualitas standar laboratorium adalah Rp75.000 flat untuk laptop harian, dan Rp120.000 untuk laptop gaming (dual-fan / liquid metal).",
+      "Biaya deep cleaning kipas pendingin dan penggantian thermal paste kualitas performa tinggi adalah Rp75.000 flat untuk laptop harian, dan Rp120.000 untuk laptop gaming (dual-fan / liquid metal).",
     display_order: 2,
   },
   {
@@ -71,7 +71,7 @@ const STATIC_FALLBACK_FAQS: FaqItem[] = [
     category: "Garansi",
     question: "Bagaimana prosedur klaim jika unit rusak kembali?",
     answer:
-      "Cukup tunjukkan nomor tanda terima nota servis (SRV-xxxx-xxxx) atau nomor telepon terdaftar ke meja kasir outlet. Kamu juga dapat mengajukan laporan secara online melalui menu Klaim Garansi.",
+      "Cukup tunjukkan nomor tiket servis (TKT-XXXXXX) atau nomor telepon terdaftar ke meja kasir outlet. Kamu juga dapat mengajukan laporan secara online melalui menu Klaim Garansi.",
     display_order: 4,
   },
   {
@@ -87,7 +87,7 @@ const STATIC_FALLBACK_FAQS: FaqItem[] = [
     category: "Jadwal & Reservasi",
     question: "Kapan jam operasional outlet servis Codeva?",
     answer:
-      "Outlet buka setiap Senin sampai Sabtu pukul 09.00 - 20.00 WIB, dan hari Minggu pukul 10.00 - 17.00 WIB.",
+      "Outlet buka setiap Senin sampai Sabtu pukul 10.00 - 22.00 WIB, dan tutup pada hari Minggu.",
     display_order: 6,
   },
   {

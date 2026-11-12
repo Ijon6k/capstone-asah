@@ -9,6 +9,51 @@ export async function internalLookupService(
   try {
     const { serviceNumber } = req.params;
 
+    // 1. Cek service_tickets & bookings terlebih dahulu (Tiket Toko & Online Booking)
+    const ticketRows = await query(
+      `SELECT COALESCE(st.ticket_number, 'TKT-' || UPPER(SUBSTRING(st.id::text, 31, 6))) as ticket_code,
+              st.device_model, st.activity_name, st.notes, st.status,
+              st.scheduled_at, st.technician_name,
+              (
+                SELECT note FROM ticket_timeline tt
+                WHERE tt.ticket_id = st.id
+                ORDER BY tt.created_at DESC
+                LIMIT 1
+              ) AS latest_timeline_note
+       FROM service_tickets st
+       LEFT JOIN bookings b ON st.booking_id = b.id
+       WHERE UPPER(st.ticket_number) = UPPER($1)
+          OR UPPER(b.booking_number) = UPPER($1)
+          OR (st.ticket_number IS NULL AND 'TKT-' || UPPER(SUBSTRING(st.id::text, 31, 6)) = UPPER($1))
+       LIMIT 1`,
+      [serviceNumber]
+    );
+
+    if (ticketRows.length > 0) {
+      const t = ticketRows[0];
+      const statusMap: Record<string, string> = {
+        Scheduled: "RECEIVED",
+        "In Progress": "IN_PROGRESS",
+        "Ready for Pickup": "READY_FOR_PICKUP",
+        Completed: "COMPLETED",
+        Billed: "COMPLETED",
+        Cancelled: "CANCELLED",
+      };
+      res.json({
+        success: true,
+        data: {
+          serviceNumber: t.ticket_code,
+          device: t.device_model || "Perangkat Servis",
+          status: statusMap[t.status] || t.status,
+          reportedIssue: t.activity_name,
+          technicianNotes: t.latest_timeline_note || t.notes || "Sedang dalam penanganan tim teknisi Codeva.",
+          estimatedCompletion: t.scheduled_at,
+        },
+      });
+      return;
+    }
+
+    // 2. Fallback ke tabel legacy services (SRV-YYYY-XXXX)
     const rows = await query(
       `SELECT s.service_number, s.device_type, s.device_brand, s.device_model,
               s.reported_issue, s.technician_notes, s.current_status, s.estimated_completion,
