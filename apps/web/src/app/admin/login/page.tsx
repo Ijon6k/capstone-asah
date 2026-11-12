@@ -58,11 +58,6 @@ export default function AdminLoginPage() {
     }
   }
 
-  function fillDemo() {
-    setUsername("admin");
-    setPassword("AdminPass123!");
-  }
-
   return (
     <Box
       py={{ base: 48, sm: 80 }}
@@ -147,29 +142,6 @@ export default function AdminLoginPage() {
                   </Button>
                 </Stack>
               </form>
-
-              <Group
-                justify="space-between"
-                align="center"
-                pt="sm"
-                style={{
-                  borderTop: "1px solid var(--border-subtle)",
-                  fontSize: "12px",
-                }}
-              >
-                <Text size="xs" c="dimmed">
-                  Akun pengujian lokal:
-                </Text>
-                <Button
-                  variant="subtle"
-                  color="codeva"
-                  size="compact-xs"
-                  onClick={fillDemo}
-                  style={{ fontFamily: "monospace" }}
-                >
-                  admin / AdminPass123!
-                </Button>
-              </Group>
             </Stack>
           </AppCard>
         </Stack>

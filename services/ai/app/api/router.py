@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
+from typing import Any, Dict, List, Optional
 
 from ..config import settings
-from ..core.assistant import process_customer_query
+from ..core.assistant import process_customer_query, run_shop_assistant_chat
 from ..core.models_manager import model_manager
+from ..retrieval.rag_engine import rag_engine
 
 api_router = APIRouter()
 
@@ -11,6 +13,7 @@ api_router = APIRouter()
 class ChatProcessRequest(BaseModel):
     sessionId: str
     message: str
+    channel: Optional[str] = "WEBCHAT"
 
 
 class ChatProcessResponse(BaseModel):
@@ -51,6 +54,7 @@ async def process_chat(
         result = await process_customer_query(
             session_id=req.sessionId,
             message=req.message,
+            channel=req.channel or "WEBCHAT",
         )
         return ChatProcessResponse(success=True, data=result)
     except Exception as e:
@@ -89,4 +93,66 @@ def predict_intent(
         )
     result = model_manager.predict_intent(req.text)
     return {"success": result.get("success", False), "data": result}
+
+
+class RagSearchRequest(BaseModel):
+    query: str
+    top_k: Optional[int] = 3
+    min_similarity: Optional[float] = 0.20
+
+
+@api_router.get("/rag/diagnostics")
+def get_rag_diagnostics(
+    x_internal_service_key: str = Header(None, alias="X-Internal-Service-Key"),
+):
+    if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: Hanya backend internal yang berhak memanggil AI service.",
+        )
+    return {"success": True, "data": rag_engine.get_diagnostics()}
+
+
+@api_router.post("/rag/search")
+def search_rag(
+    req: RagSearchRequest,
+    x_internal_service_key: str = Header(None, alias="X-Internal-Service-Key"),
+):
+    if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: Hanya backend internal yang berhak memanggil AI service.",
+        )
+    results = rag_engine.retrieve(req.query, top_k=req.top_k or 3, min_similarity=req.min_similarity or 0.20)
+    return {
+        "success": True,
+        "query": req.query,
+        "total_retrieved": len(results),
+        "embedding_model": rag_engine.model_name,
+        "results": results,
+    }
+
+
+class ShopAssistantChatRequest(BaseModel):
+    messages: List[Dict[str, Any]]
+    tools: List[Dict[str, Any]] = []
+    role: str = "admin"
+
+
+@api_router.post("/shop-assistant/chat")
+async def shop_assistant_chat(
+    req: ShopAssistantChatRequest,
+    x_internal_service_key: str = Header(None, alias="X-Internal-Service-Key"),
+):
+    if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: Hanya backend internal yang berhak memanggil AI service.",
+        )
+    data = await run_shop_assistant_chat(
+        messages=req.messages,
+        tools=req.tools,
+        role=req.role,
+    )
+    return {"success": True, "data": data}
 

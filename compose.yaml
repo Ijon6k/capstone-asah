@@ -1,0 +1,173 @@
+# ==============================================================================
+# Codeva ServiceHub — Production & Quick Demo Compose (Image-Ready, Tanpa WAHA)
+# ==============================================================================
+# Default menggunakan prebuilt images dari docker.io (tidak butuh folder source
+# CodevaDashboard atau build lokal).
+#
+# Mode tambahan:
+#   + WAHA (WhatsApp QR):   -f compose.yaml -f compose.waha.yaml up -d
+#   + Build dari source:    -f compose.yaml -f docker/compose.build.yaml up -d --build
+#   + Resource/Restart VPS: -f compose.yaml -f docker/compose.prod.yaml up -d
+# ==============================================================================
+
+services:
+  # 1. Reverse Proxy (Satu-satunya ingress publik utama & HTTPS otomatis di VPS)
+  codeva_proxy:
+    image: docker.io/library/caddy:2.8-alpine
+    container_name: codeva_proxy
+    restart: unless-stopped
+    ports:
+      - "${PROXY_HTTP_PORT:-38080}:80"
+      - "${PROXY_HTTPS_PORT:-38443}:443"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-codeva.id}
+      - POS_DOMAIN=${POS_DOMAIN:-pos.codeva.id}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - codeva-net
+    depends_on:
+      - codeva_web
+      - codeva_api
+      - codeva_internal_web
+
+  # 2. Frontend Next.js Web Portal Pelanggan & Admin Inbox
+  codeva_web:
+    image: docker.io/${DOCKERHUB_USER:-ijon6k}/codeva-web:${IMAGE_TAG:-latest}
+    container_name: codeva_web
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=/api/v1
+      - NEXT_PUBLIC_OUTLET_ADDRESS=${NEXT_PUBLIC_OUTLET_ADDRESS:-}
+      - NEXT_PUBLIC_OUTLET_PHONE=${NEXT_PUBLIC_OUTLET_PHONE:-}
+    expose:
+      - "3000"
+    networks:
+      - codeva-net
+
+  # 2.1. Frontend Store POS & Dashboard Internal Toko (CodevaDashboard)
+  codeva_internal_web:
+    image: docker.io/${DOCKERHUB_USER:-ijon6k}/codeva-internal-web:${IMAGE_TAG:-latest}
+    container_name: codeva_internal_web
+    restart: unless-stopped
+    ports:
+      - "${INTERNAL_DASHBOARD_PORT:-38081}:80"
+    networks:
+      - codeva-net
+    depends_on:
+      - codeva_api
+
+  # 3. Backend Express Authoritative Business API
+  codeva_api:
+    image: docker.io/${DOCKERHUB_USER:-ijon6k}/codeva-api:${IMAGE_TAG:-latest}
+    container_name: codeva_api
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-servicehub_user}:${POSTGRES_PASSWORD:-servicehub_secure_pass}@codeva_postgres:5432/${POSTGRES_DB:-servicehub_db}
+      - JWT_SECRET=${JWT_SECRET:-insecure_jwt_secret_change_me}
+      - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY:-secret_internal_key_change_me}
+      - AI_SERVICE_URL=http://codeva_ai:8000
+      - MODELS_DIR=${MODELS_DIR:-/app/models}
+      - AI_CHAT_RATE_LIMIT_PER_MIN=${AI_CHAT_RATE_LIMIT_PER_MIN:-12}
+      - AI_CHAT_IP_LIMIT_PER_MIN=${AI_CHAT_IP_LIMIT_PER_MIN:-30}
+      - AI_CHAT_IP_LIMIT_PER_HOUR=${AI_CHAT_IP_LIMIT_PER_HOUR:-120}
+      - AI_WA_SENDER_LIMIT_PER_HOUR=${AI_WA_SENDER_LIMIT_PER_HOUR:-80}
+      # Akun Pengelola ServiceHub Web (/admin/login) & Toko Internal (:38081)
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@codeva.id}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - ADMIN_FULL_NAME=${ADMIN_FULL_NAME:-Admin Layanan Codeva}
+      - SHOP_FOUNDER_EMAIL=${SHOP_FOUNDER_EMAIL:-founder@codeva.id}
+      - SHOP_FOUNDER_PASSWORD=${SHOP_FOUNDER_PASSWORD:-codeva123}
+      - SHOP_KASIR_EMAIL=${SHOP_KASIR_EMAIL:-kasir@codeva.id}
+      - SHOP_KASIR_PASSWORD=${SHOP_KASIR_PASSWORD:-codeva123}
+      # WhatsApp Provider Config (disabled | waha | meta | fonnte)
+      - WHATSAPP_PROVIDER=${WHATSAPP_PROVIDER:-disabled}
+      - WHATSAPP_API_VERSION=${WHATSAPP_API_VERSION:-v23.0}
+      - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID:-}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN:-}
+      - WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN:-}
+      - WHATSAPP_APP_SECRET=${WHATSAPP_APP_SECRET:-}
+      - WAHA_BASE_URL=${WAHA_BASE_URL:-http://codeva_waha:3000}
+      - WAHA_API_KEY=${WAHA_API_KEY:-}
+      - WAHA_SESSION=${WAHA_SESSION:-default}
+      - WAHA_WEBHOOK_HMAC_KEY=${WAHA_WEBHOOK_HMAC_KEY:-}
+      - WAHA_WEBHOOK_SECRET=${WAHA_WEBHOOK_SECRET:-}
+      - FONNTE_API_URL=${FONNTE_API_URL:-https://api.fonnte.com/send}
+      - FONNTE_TOKEN=${FONNTE_TOKEN:-}
+      - FONNTE_WEBHOOK_SECRET=${FONNTE_WEBHOOK_SECRET:-}
+    # Model .joblib sudah dibundel di dalam image. Uncomment jika ingin override model lokal:
+    # volumes:
+    #   - ./models:/app/models:ro,z
+    expose:
+      - "4000"
+    networks:
+      codeva-net:
+        aliases:
+          - codeva-api
+    depends_on:
+      codeva_postgres:
+        condition: service_healthy
+
+  # 4. FastAPI AI & RAG Service
+  codeva_ai:
+    image: docker.io/${DOCKERHUB_USER:-ijon6k}/codeva-ai:${IMAGE_TAG:-latest}
+    container_name: codeva_ai
+    restart: unless-stopped
+    environment:
+      - PORT=8000
+      - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY:-secret_internal_key_change_me}
+      - BACKEND_API_URL=http://codeva_api:4000
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai_compatible}
+      - LLM_BASE_URL=${LLM_BASE_URL:-}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - MODELS_DIR=${MODELS_DIR:-/app/models}
+      - SOP_PATH=${SOP_PATH:-/app/knowledge/sop_codeva.md}
+    volumes:
+      - ./knowledge:/app/knowledge:ro,z
+      # Model .joblib sudah dibundel di dalam image; uncomment jika override model lokal:
+      # - ./models:/app/models:ro,z
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "8000"
+    networks:
+      - codeva-net
+
+  # 5. Basis Data Relasional PostgreSQL 16
+  codeva_postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: codeva_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-servicehub_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-servicehub_secure_pass}
+      - POSTGRES_DB=${POSTGRES_DB:-servicehub_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro,Z
+    expose:
+      - "5432"
+    networks:
+      - codeva-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-servicehub_user} -d ${POSTGRES_DB:-servicehub_db}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  codeva-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

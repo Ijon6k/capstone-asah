@@ -4,7 +4,10 @@ export const trackingVerifySchema = z.object({
   serviceNumber: z
     .string()
     .trim()
-    .regex(/^SRV-\d{4}-\d{4}$/i, "Format nomor tanda terima tidak sesuai (contoh: SRV-2026-0042)"),
+    .regex(
+      /^(SRV-[A-Z0-9-]+|TKT-[A-Z0-9]{4,12}|BKG-\d{8}-\d{4})$/i,
+      "Format nomor tanda terima tidak sesuai (contoh: SRV-2026-0042, TKT-7B29E1, atau BKG-20261112-9647)"
+    ),
   phoneLast4: z
     .string()
     .trim()
@@ -26,8 +29,12 @@ export const complaintCreateSchema = z.object({
 });
 
 export const chatMessageSchema = z.object({
-  sessionId: z.string().trim().min(1, "ID sesi obrolan wajib ada"),
-  message: z.string().trim().min(1, "Pesan tidak boleh kosong"),
+  sessionId: z.string().trim().min(1, "ID sesi obrolan wajib ada").max(100),
+  message: z
+    .string()
+    .trim()
+    .min(1, "Pesan tidak boleh kosong")
+    .max(1500, "Pesan maksimal 1.500 karakter per kiriman"),
   customerPhone: z.string().trim().optional(),
   customerName: z.string().trim().optional(),
 });
@@ -97,7 +104,7 @@ export const bookingCreateSchema = z.object({
   customerName: z.string().trim().min(2, "Nama pelanggan minimal 2 karakter"),
   customerPhone: z.string().trim().min(9, "Nomor telepon minimal 9 digit").max(16),
   customerEmail: z.string().trim().email("Email tidak valid").optional().or(z.literal("")),
-  categoryId: z.string().uuid("Kategori layanan wajib dipilih"),
+  categoryId: z.string().uuid("Kategori layanan tidak valid").optional(),
   technicianId: z.string().uuid("ID teknisi tidak valid").optional(),
   bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal YYYY-MM-DD"),
   startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Format waktu HH:mm"),

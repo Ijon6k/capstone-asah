@@ -1,54 +1,38 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ActionIcon,
+  Alert,
+  Badge,
   Box,
-  Stack,
-  Group,
-  SimpleGrid,
-  Title,
-  Text,
   Button,
+  Group,
+  Modal,
   Select,
+  SimpleGrid,
+  Stack,
+  Text,
   TextInput,
   Textarea,
-  Badge,
-  Loader,
-  Alert,
-  ActionIcon,
-  Modal,
+  Title,
 } from "@mantine/core";
 import {
-  Calendar as CalendarIcon,
-  Clock,
-  UserCheck,
-  CheckCircle2,
   AlertCircle,
+  Calendar as CalendarIcon,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  ArrowRight,
-  Phone,
-  Laptop,
+  Clock,
+  Info,
 } from "lucide-react";
 import {
+  AppCard,
+  LoadingState,
   PageContainer,
   PageHeader,
-  AppCard,
-  StatusBadge,
-  LoadingState,
-  ErrorState,
 } from "@/components/ui";
-
-interface ServiceCategory {
-  id: string;
-  code: string;
-  name: string;
-  description: string;
-  duration_minutes: number;
-  estimated_price_idr: number;
-}
 
 interface CalendarDay {
   date: string;
@@ -58,27 +42,32 @@ interface CalendarDay {
   dayOfWeek: number;
 }
 
-interface AvailableSlot {
-  time: string;
+interface ScheduledBlock {
+  startTime: string;
   endTime: string;
-  availableTechnicians: Array<{ id: string; name: string }>;
-  capacity: number;
+  technicianName: string;
+  source: "booking" | "ticket";
 }
 
 interface AvailabilityData {
   date: string;
   dayOfWeek: number;
-  serviceDuration: number;
-  categoryName: string;
   isPast: boolean;
   isClosed: boolean;
   totalActiveTechnicians: number;
-  slots: AvailableSlot[];
+  operatingHours?: {
+    isOpen: boolean;
+    openTime: string | null;
+    closeTime: string | null;
+  };
+  activeTechnicians?: Array<{ id: string; name: string }>;
+  scheduledBlocks?: ScheduledBlock[];
   message?: string;
 }
 
 interface BookingResult {
   bookingNumber: string;
+  ticketNumber?: string;
   bookingDate: string;
   startTime: string;
   endTime: string;
@@ -89,120 +78,156 @@ interface BookingResult {
   status: string;
 }
 
+function getJakartaNowInfo(): { dateStr: string; year: number; month: number; minutesNow: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || "00";
+  const year = Number(get("year"));
+  const month = Number(get("month"));
+  const day = get("day");
+  let hour = Number(get("hour"));
+  if (hour === 24) hour = 0;
+  const minute = Number(get("minute"));
+  return {
+    dateStr: `${year}-${month.toString().padStart(2, "0")}-${day}`,
+    year,
+    month,
+    minutesNow: hour * 60 + minute,
+  };
+}
+
+function addDaysToDateStr(dateStr: string, offsetDays: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10);
+}
+
 function formatDateIndo(dateStr: string): string {
   if (!dateStr) return "-";
   const [y, m, d] = dateStr.split("-").map(Number);
-  const dateObj = new Date(y, m - 1, d);
-  return dateObj.toLocaleDateString("id-ID", {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("id-ID", {
+    timeZone: "UTC",
     weekday: "long",
-    year: "numeric",
-    month: "long",
     day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }
 
+function timeStrToMinutes(t: string): number {
+  const [h, m] = String(t || "00:00").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function minutesToTimeStr(min: number): string {
+  const h = Math.floor(min / 60).toString().padStart(2, "0");
+  const m = (min % 60).toString().padStart(2, "0");
+  return `${h}:${m}`;
+}
+
 export default function CalendarPage() {
-  const [categories, setCategories] = useState<ServiceCategory[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [currentYear, setCurrentYear] = useState<number>(new Date().getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(new Date().getMonth() + 1);
+  const jakartaNow = useMemo(() => getJakartaNowInfo(), []);
+  const todayStr = jakartaNow.dateStr;
 
-  // Selected date YYYY-MM-DD
-  const todayStr = useMemo(() => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = (d.getMonth() + 1).toString().padStart(2, "0");
-    const day = d.getDate().toString().padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }, []);
-
+  const [currentYear, setCurrentYear] = useState<number>(jakartaNow.year);
+  const [currentMonth, setCurrentMonth] = useState<number>(jakartaNow.month);
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+
   const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([]);
   const [calendarLoading, setCalendarLoading] = useState<boolean>(true);
 
-  // Slot availability
   const [availability, setAvailability] = useState<AvailabilityData | null>(null);
-  const [slotLoading, setSlotLoading] = useState<boolean>(false);
-  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
+  const [availLoading, setAvailLoading] = useState<boolean>(true);
 
-  // Booking Form State
+  // 4 Input Form Ringkas (Tanggal ikut kalender)
+  const [bookingTime, setBookingTime] = useState<string>("13:00");
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
-  const [customerEmail, setCustomerEmail] = useState<string>("");
-  const [deviceInfo, setDeviceInfo] = useState<string>("");
   const [reportedIssue, setReportedIssue] = useState<string>("");
-  const [customerNotes, setCustomerNotes] = useState<string>("");
+
   const [bookingSubmitting, setBookingSubmitting] = useState<boolean>(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [bookingSuccess, setBookingSuccess] = useState<BookingResult | null>(null);
 
-  // 1. Fetch Service Categories
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await fetch("/api/v1/categories");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.data && json.data.length > 0) {
-            setCategories(json.data);
-            setSelectedCategory(json.data[0].id);
-          }
-        }
-      } catch (err) {
-        console.error("Gagal memuat kategori:", err);
+  const fetchCalendarOverview = async (yr: number, mo: number) => {
+    setCalendarLoading(true);
+    try {
+      const res = await fetch(`/api/v1/availability/calendar?year=${yr}&month=${mo}`);
+      if (res.ok) {
+        const json = await res.json();
+        setCalendarDays(json.data?.days || []);
       }
+    } catch (err) {
+      console.error("Gagal memuat kalender:", err);
+    } finally {
+      setCalendarLoading(false);
     }
-    fetchCategories();
-  }, []);
+  };
 
-  // 2. Fetch Calendar Month Overview
-  useEffect(() => {
-    async function fetchCalendar() {
-      setCalendarLoading(true);
-      try {
-        const res = await fetch(
-          `/api/v1/availability/calendar?year=${currentYear}&month=${currentMonth}${
-            selectedCategory ? `&categoryId=${selectedCategory}` : ""
-          }`
-        );
-        if (res.ok) {
-          const json = await res.json();
-          setCalendarDays(json.data?.days || []);
-        }
-      } catch (err) {
-        console.error("Gagal memuat data kalender:", err);
-      } finally {
-        setCalendarLoading(false);
+  const fetchDayAvailability = async (dateToFetch: string) => {
+    setAvailLoading(true);
+    setBookingError(null);
+    try {
+      const res = await fetch(`/api/v1/availability?date=${encodeURIComponent(dateToFetch)}`);
+      if (res.ok) {
+        const json = await res.json();
+        setAvailability(json.data || null);
+      } else {
+        setAvailability(null);
       }
+    } catch (err) {
+      console.error("Gagal memuat jadwal:", err);
+      setAvailability(null);
+    } finally {
+      setAvailLoading(false);
     }
-    fetchCalendar();
-  }, [currentYear, currentMonth, selectedCategory]);
+  };
 
-  // 3. Fetch Slot Ketersediaan Tanggal Terpilih
   useEffect(() => {
-    if (!selectedDate) return;
-    async function fetchSlots() {
-      setSlotLoading(true);
-      setSelectedSlot(null);
-      setBookingError(null);
-      try {
-        const res = await fetch(
-          `/api/v1/availability?date=${selectedDate}${
-            selectedCategory ? `&categoryId=${selectedCategory}` : ""
-          }`
-        );
-        if (res.ok) {
-          const json = await res.json();
-          setAvailability(json.data || null);
-        }
-      } catch (err) {
-        console.error("Gagal memuat slot:", err);
-      } finally {
-        setSlotLoading(false);
-      }
+    fetchCalendarOverview(currentYear, currentMonth);
+  }, [currentYear, currentMonth]);
+
+  useEffect(() => {
+    fetchDayAvailability(selectedDate);
+  }, [selectedDate]);
+
+  // Opsi jam kedatangan 24 jam (10:00 - 21:30 WIB, step 30 menit)
+  const timeOptions = useMemo(() => {
+    const nowInfo = getJakartaNowInfo();
+    const isSelectedToday = selectedDate === nowInfo.dateStr;
+    const minValidToday = nowInfo.minutesNow + 30;
+    const openMin = timeStrToMinutes(availability?.operatingHours?.openTime || "10:00");
+    const closeMin = timeStrToMinutes(availability?.operatingHours?.closeTime || "22:00");
+    const lastStart = Math.max(openMin, closeMin - 30);
+
+    const opts: Array<{ value: string; label: string }> = [];
+    for (let m = openMin; m <= lastStart; m += 30) {
+      if (isSelectedToday && m <= minValidToday) continue;
+      const t = minutesToTimeStr(m);
+      opts.push({ value: t, label: `${t} WIB` });
     }
-    fetchSlots();
-  }, [selectedDate, selectedCategory]);
+    return opts;
+  }, [selectedDate, availability]);
+
+  useEffect(() => {
+    if (timeOptions.length > 0 && !timeOptions.some((o) => o.value === bookingTime)) {
+      setBookingTime(timeOptions[0].value);
+    }
+  }, [timeOptions, bookingTime]);
+
+  const handleShortcut = (offsetDays: number) => {
+    const nextDate = addDaysToDateStr(todayStr, offsetDays);
+    const [y, m] = nextDate.split("-").map(Number);
+    setSelectedDate(nextDate);
+    setCurrentYear(y);
+    setCurrentMonth(m);
+  };
 
   const handlePrevMonth = () => {
     if (currentMonth === 1) {
@@ -222,21 +247,21 @@ export default function CalendarPage() {
     }
   };
 
-  const handleShortcut = (offsetDays: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    const y = d.getFullYear();
-    const m = (d.getMonth() + 1).toString().padStart(2, "0");
-    const day = d.getDate().toString().padStart(2, "0");
-    const dateStr = `${y}-${m}-${day}`;
-    setSelectedDate(dateStr);
-    setCurrentYear(y);
-    setCurrentMonth(d.getMonth() + 1);
-  };
+  const overlappingBlocks = useMemo(() => {
+    if (!bookingTime || !availability?.scheduledBlocks?.length) return [];
+    const pickStart = timeStrToMinutes(bookingTime);
+    const pickEnd = pickStart + 30;
+    return availability.scheduledBlocks.filter((blk) => {
+      const bStart = timeStrToMinutes(blk.startTime);
+      let bEnd = timeStrToMinutes(blk.endTime);
+      if (bEnd <= bStart) bEnd += 24 * 60;
+      return pickStart < bEnd && pickEnd > bStart;
+    });
+  }, [bookingTime, availability]);
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSlot || !selectedCategory) return;
+    if (!selectedDate || !bookingTime) return;
     setBookingSubmitting(true);
     setBookingError(null);
 
@@ -245,134 +270,98 @@ export default function CalendarPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          bookingDate: selectedDate,
+          startTime: bookingTime,
           customerName,
           customerPhone,
-          customerEmail: customerEmail || undefined,
-          categoryId: selectedCategory,
-          bookingDate: selectedDate,
-          startTime: selectedSlot.time,
-          technicianId: selectedSlot.availableTechnicians[0]?.id || undefined,
-          deviceInfo: deviceInfo || undefined,
           reportedIssue: reportedIssue || undefined,
-          customerNotes: customerNotes || undefined,
         }),
       });
 
       const json = await res.json();
       if (res.ok && json.success) {
         setBookingSuccess(json.data);
+        setReportedIssue("");
+        fetchDayAvailability(selectedDate);
+        fetchCalendarOverview(currentYear, currentMonth);
       } else {
-        setBookingError(
-          json.message || "Gagal membuat reservasi. Slot waktu mungkin baru saja terisi oleh pelanggan lain."
-        );
-        // Refresh availability
-        const refresh = await fetch(
-          `/api/v1/availability?date=${selectedDate}${
-            selectedCategory ? `&categoryId=${selectedCategory}` : ""
-          }`
-        );
-        if (refresh.ok) {
-          const refJson = await refresh.json();
-          setAvailability(refJson.data || null);
-          setSelectedSlot(null);
-        }
+        setBookingError(json.message || "Gagal menyimpan booking. Silakan pilih jam lain.");
       }
     } catch (err: any) {
-      setBookingError(err.message || "Terjadi kendala jaringan saat mengirimkan data reservasi.");
+      setBookingError(err.message || "Terjadi kendala jaringan saat mengirim booking.");
     } finally {
       setBookingSubmitting(false);
     }
   };
 
-  const monthName = new Date(currentYear, currentMonth - 1, 1).toLocaleDateString(
-    "id-ID",
-    { month: "long", year: "numeric" }
-  );
+  const monthName = new Date(currentYear, currentMonth - 1, 1).toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
 
-  const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
+  const isClosed = Boolean(availability?.isClosed || availability?.isPast);
+  const scheduledBlocks = availability?.scheduledBlocks || [];
+  const activeTechCount = availability?.totalActiveTechnicians || 0;
+  const formDisabled = isClosed || timeOptions.length === 0;
 
   return (
     <PageContainer>
-      {/* Page Header */}
       <PageHeader
-        eyebrow="Jadwal & Reservasi"
-        title="Pilih Jadwal Servis Laptop"
-        description="Pilih jenis penanganan dan jam kedatangan yang sesuai. Reservasi online memberikan kepastian alokasi teknisi di meja outlet."
+        eyebrow="Jadwal & Booking"
+        title="Booking Servis Laptop"
+        description="Senin – Sabtu, 10:00 – 22:00 WIB (Minggu Tutup). Pilih tanggal di kalender untuk lihat jadwal yang sudah terisi."
       />
 
-      {/* Service Selection Bar */}
-      <AppCard p="md" mb="xl">
-        <SimpleGrid cols={{ base: 1, sm: 12 }} spacing="md" style={{ alignItems: "center" }}>
-          <Box style={{ gridColumn: "span 7" }}>
-            <Text size="xs" fw={700} tt="uppercase" c="codeva.6" mb={4}>
-              Langkah 1: Jenis Penanganan
-            </Text>
-            <Select
-              data={categories.map((c) => ({
-                value: c.id,
-                label: `${c.name} (Estimasi ${c.duration_minutes} menit)`,
-              }))}
-              value={selectedCategory}
-              onChange={(val) => val && setSelectedCategory(val)}
-              placeholder="Pilih jenis perbaikan"
-              size="sm"
-            />
-          </Box>
-          <Box style={{ gridColumn: "span 5" }}>
-            <Group justify="flex-start" gap="xs" mt={{ base: "xs", sm: 20 }}>
-              <Button
-                variant={selectedDate === todayStr ? "filled" : "light"}
-                color="codeva"
-                size="xs"
-                onClick={() => handleShortcut(0)}
-              >
-                Hari Ini
-              </Button>
-              <Button
-                variant="light"
-                color="codeva"
-                size="xs"
-                onClick={() => handleShortcut(1)}
-              >
-                Besok
-              </Button>
-              <Button
-                variant="light"
-                color="codeva"
-                size="xs"
-                onClick={() => handleShortcut(2)}
-              >
-                Lusa
-              </Button>
-            </Group>
-          </Box>
-        </SimpleGrid>
-      </AppCard>
-
-      {/* Booking Layout Grid */}
-      <SimpleGrid cols={{ base: 1, md: 12 }} spacing="xl">
-        {/* Left Column: Month Calendar */}
+      <SimpleGrid cols={{ base: 1, md: 12 }} spacing="lg">
+        {/* Kiri: Kalender Bulanan Fast-Scan */}
         <Box style={{ gridColumn: "span 7" }}>
           <AppCard p="lg">
             <Stack gap="md">
-              <Group justify="space-between" align="center">
+              <Group justify="space-between" align="center" wrap="wrap" gap="xs">
                 <Group gap="xs">
                   <CalendarIcon size={18} style={{ color: "var(--brand-green)" }} />
                   <Title order={3} size="h5" fw={700} c="var(--text-primary)">
                     {monthName}
                   </Title>
+                  <Group gap={4} ml={4}>
+                    <ActionIcon variant="subtle" color="gray" size="sm" onClick={handlePrevMonth} title="Bulan Sebelumnya">
+                      <ChevronLeft size={16} />
+                    </ActionIcon>
+                    <ActionIcon variant="subtle" color="gray" size="sm" onClick={handleNextMonth} title="Bulan Berikutnya">
+                      <ChevronRight size={16} />
+                    </ActionIcon>
+                  </Group>
                 </Group>
+
                 <Group gap={6}>
-                  <ActionIcon variant="subtle" color="gray" onClick={handlePrevMonth} title="Bulan Sebelumnya">
-                    <ChevronLeft size={16} />
-                  </ActionIcon>
-                  <ActionIcon variant="subtle" color="gray" onClick={handleNextMonth} title="Bulan Berikutnya">
-                    <ChevronRight size={16} />
-                  </ActionIcon>
+                  <Button
+                    variant={selectedDate === todayStr ? "filled" : "light"}
+                    color="codeva"
+                    size="xs"
+                    onClick={() => handleShortcut(0)}
+                  >
+                    Hari Ini
+                  </Button>
+                  <Button
+                    variant={selectedDate === addDaysToDateStr(todayStr, 1) ? "filled" : "light"}
+                    color="codeva"
+                    size="xs"
+                    onClick={() => handleShortcut(1)}
+                  >
+                    Besok
+                  </Button>
+                  <Button
+                    variant={selectedDate === addDaysToDateStr(todayStr, 2) ? "filled" : "light"}
+                    color="codeva"
+                    size="xs"
+                    onClick={() => handleShortcut(2)}
+                  >
+                    Lusa
+                  </Button>
                 </Group>
               </Group>
 
-              {/* Day Headers */}
+              {/* Header Hari */}
               <div className="grid grid-cols-7 gap-1 text-center font-medium text-xs text-gray-500 py-1 border-b border-gray-100">
                 <span>Min</span>
                 <span>Sen</span>
@@ -383,12 +372,11 @@ export default function CalendarPage() {
                 <span>Sab</span>
               </div>
 
-              {/* Calendar Grid */}
+              {/* Grid Kalender */}
               {calendarLoading ? (
-                <LoadingState message="Memperbarui ketersediaan jadwal..." />
+                <LoadingState message="Memuat kalender..." />
               ) : (
                 <div className="grid grid-cols-7 gap-1.5">
-                  {/* Padding for first day of month */}
                   {calendarDays.length > 0 &&
                     Array.from({ length: calendarDays[0].dayOfWeek }).map((_, idx) => (
                       <div key={`empty-${idx}`} className="h-14 sm:h-16 rounded-md bg-transparent" />
@@ -398,22 +386,32 @@ export default function CalendarPage() {
                     const isSelected = day.date === selectedDate;
                     const dayNum = parseInt(day.date.split("-")[2], 10);
                     const isPast = day.status === "past";
-                    const isClosed = day.status === "closed";
-                    const isFullyBooked = day.status === "fully_booked";
+                    const isClosedDay = day.status === "closed";
+                    const isFull = day.status === "fully_booked";
+                    const hasBusy = !isPast && !isClosedDay && day.bookedCount > 0;
 
-                    let statusDotColor = "#10B981"; // available
-                    if (day.status === "limited") statusDotColor = "#F59E0B";
-                    if (isFullyBooked) statusDotColor = "#EF4444";
-                    if (isClosed || isPast) statusDotColor = "#9CA3AF";
+                    let dotColor = "#10B981"; // kosong / tersedia penuh
+                    if (hasBusy) dotColor = "#F59E0B"; // ada jadwal terisi
+                    if (isFull) dotColor = "#EF4444"; // penuh
+                    if (isClosedDay || isPast) dotColor = "#9CA3AF"; // tutup / lewat
 
                     return (
                       <button
                         key={day.date}
                         type="button"
-                        disabled={isPast || isClosed}
+                        disabled={isPast || isClosedDay}
                         onClick={() => setSelectedDate(day.date)}
+                        title={
+                          isClosedDay
+                            ? "Tutup"
+                            : isPast
+                            ? "Lewat"
+                            : day.bookedCount > 0
+                            ? `${day.bookedCount} jadwal terisi`
+                            : "Kosong"
+                        }
                         style={{
-                          height: 64,
+                          height: 62,
                           borderRadius: 8,
                           padding: "6px 4px",
                           border: isSelected
@@ -423,11 +421,11 @@ export default function CalendarPage() {
                             ? "var(--brand-green-tint)"
                             : isPast
                             ? "var(--surface-elevated)"
-                            : isClosed
+                            : isClosedDay
                             ? "var(--bg-subtle)"
                             : "var(--surface-card)",
-                          cursor: isPast || isClosed ? "not-allowed" : "pointer",
-                          opacity: isPast ? 0.45 : 1,
+                          cursor: isPast || isClosedDay ? "not-allowed" : "pointer",
+                          opacity: isPast ? 0.45 : isClosedDay ? 0.6 : 1,
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
@@ -435,183 +433,213 @@ export default function CalendarPage() {
                           transition: "all 120ms ease",
                         }}
                       >
-                        <Text size="xs" fw={isSelected ? 700 : 500} c={isSelected ? "codeva.6" : "var(--text-primary)"}>
+                        <Text
+                          size="xs"
+                          fw={isSelected ? 700 : 500}
+                          c={isSelected ? "codeva.6" : "var(--text-primary)"}
+                        >
                           {dayNum}
                         </Text>
-                        <div
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: "50%",
-                            backgroundColor: statusDotColor,
-                          }}
-                        />
+
+                        {hasBusy && !isFull ? (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              lineHeight: 1,
+                              color: "#B45309",
+                              backgroundColor: "#FEF3C7",
+                              padding: "2px 6px",
+                              borderRadius: 999,
+                            }}
+                          >
+                            {day.bookedCount}
+                          </span>
+                        ) : (
+                          <div
+                            style={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: "50%",
+                              backgroundColor: dotColor,
+                            }}
+                          />
+                        )}
                       </button>
                     );
                   })}
                 </div>
               )}
 
-              {/* Status Legend */}
+              {/* Legend 1 Baris */}
               <Group gap="md" justify="center" pt="xs" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-                <Group gap={4}>
+                <Group gap={5}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#10B981" }} />
-                  <Text size="xs" c="dimmed">
-                    Tersedia
-                  </Text>
+                  <Text size="xs" c="dimmed">Kosong</Text>
                 </Group>
-                <Group gap={4}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#F59E0B" }} />
-                  <Text size="xs" c="dimmed">
-                    Terbatas
-                  </Text>
+                <Group gap={5}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#F59E0B", display: "inline-block" }} />
+                  <Text size="xs" c="dimmed">Ada Jadwal Terisi</Text>
                 </Group>
-                <Group gap={4}>
+                <Group gap={5}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#EF4444" }} />
-                  <Text size="xs" c="dimmed">
-                    Penuh
-                  </Text>
+                  <Text size="xs" c="dimmed">Penuh</Text>
                 </Group>
-                <Group gap={4}>
+                <Group gap={5}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#9CA3AF" }} />
-                  <Text size="xs" c="dimmed">
-                    Libur / Lewat
-                  </Text>
+                  <Text size="xs" c="dimmed">Tutup / Lewat</Text>
                 </Group>
               </Group>
             </Stack>
           </AppCard>
         </Box>
 
-        {/* Right Column: Slot Selection & Confirmation */}
+        {/* Kanan: Jadwal Terisi & Form Ringkas */}
         <Box style={{ gridColumn: "span 5" }}>
-          <Stack gap="lg">
-            {/* Slot Picker */}
-            <AppCard p="lg">
-              <Stack gap="md">
-                <Group justify="space-between" align="flex-start">
-                  <Stack gap={2}>
-                    <Text size="xs" fw={700} tt="uppercase" c="codeva.6">
-                      Langkah 2: Pilih Jam Kedatangan
-                    </Text>
-                    <Title order={3} size="h5" fw={700} c="var(--text-primary)">
-                      {formatDateIndo(selectedDate)}
-                    </Title>
-                  </Stack>
-                  {availability && (
-                    <Badge color="codeva" variant="light" size="xs">
-                      {availability.totalActiveTechnicians} Teknisi Bertugas
-                    </Badge>
-                  )}
+          <Stack gap="md">
+            {/* Panel Ringkas Jadwal Terisi */}
+            <AppCard p="md">
+              <Stack gap="xs">
+                <Group justify="space-between" align="center">
+                  <Title order={3} size="h5" fw={700} c="var(--text-primary)">
+                    {formatDateIndo(selectedDate)}
+                  </Title>
+                  <Badge color={isClosed ? "gray" : "codeva"} variant="light" size="xs">
+                    {isClosed ? "Tutup" : `${activeTechCount} Teknisi`}
+                  </Badge>
                 </Group>
 
-                {slotLoading ? (
-                  <LoadingState message="Memuat jam ketersediaan..." />
-                ) : availability && availability.slots && availability.slots.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {availability.slots.map((slot) => {
-                      const isChosen = selectedSlot?.time === slot.time;
-                      return (
-                        <Button
-                          key={slot.time}
-                          variant={isChosen ? "filled" : "outline"}
-                          color="codeva"
-                          size="xs"
-                          onClick={() => setSelectedSlot(slot)}
-                          style={{
-                            fontWeight: isChosen ? 700 : 500,
-                          }}
-                        >
-                          {slot.time} – {slot.endTime}
-                        </Button>
-                      );
-                    })}
-                  </div>
+                {availLoading ? (
+                  <LoadingState message="Cek jadwal..." />
+                ) : isClosed ? (
+                  <Text size="xs" c="dimmed">
+                    {availability?.message || "Outlet tutup pada tanggal ini."}
+                  </Text>
+                ) : scheduledBlocks.length === 0 ? (
+                  <Group
+                    gap="xs"
+                    px="sm"
+                    py={8}
+                    style={{
+                      borderRadius: 8,
+                      backgroundColor: "var(--brand-green-tint)",
+                      border: "1px solid var(--brand-green)",
+                    }}
+                  >
+                    <CheckCircle2 size={15} style={{ color: "var(--brand-green)", flexShrink: 0 }} />
+                    <Text size="xs" fw={600} c="codeva.8">
+                      Kosong — Semua jam 10:00 – 22:00 WIB tersedia
+                    </Text>
+                  </Group>
                 ) : (
-                  <Alert color="gray" variant="light" title="Tidak ada slot tersedia">
-                    {availability?.message || "Tidak ada jam operasional atau slot waktu pada tanggal ini."}
-                  </Alert>
+                  <Stack gap={6}>
+                    <Text size="xs" fw={600} c="dimmed">
+                      Jam sudah terisi (pilih jam lain jika ingin bebas):
+                    </Text>
+                    <Group gap={6} wrap="wrap">
+                      {scheduledBlocks.map((blk, i) => (
+                        <Badge
+                          key={`${blk.startTime}-${blk.technicianName}-${i}`}
+                          color="orange"
+                          variant="light"
+                          size="sm"
+                          radius="sm"
+                          leftSection={<Clock size={11} />}
+                        >
+                          {blk.startTime}–{blk.endTime} • {blk.technicianName}
+                        </Badge>
+                      ))}
+                    </Group>
+                  </Stack>
                 )}
               </Stack>
             </AppCard>
 
-            {/* Customer Booking Details Form */}
-            {selectedSlot && (
-              <AppCard p="lg" style={{ border: "2px solid var(--brand-green)" }}>
-                <form onSubmit={handleBookingSubmit}>
-                  <Stack gap="sm">
-                    <Text size="xs" fw={700} tt="uppercase" c="codeva.6">
-                      Langkah 3: Data Pemilik & Perangkat
-                    </Text>
-                    <Title order={4} size="h5" fw={700} c="var(--text-primary)">
-                      Konfirmasi Reservasi ({selectedSlot.time} WIB)
-                    </Title>
+            {/* Form Booking Ringkas */}
+            <AppCard p="lg" style={{ border: "1.5px solid var(--brand-green)" }}>
+              <form onSubmit={handleBookingSubmit}>
+                <Stack gap="sm">
+                  <Title order={4} size="h5" fw={700} c="var(--text-primary)">
+                    Booking Kunjungan
+                  </Title>
 
-                    {bookingError && (
-                      <Alert color="red" variant="light" icon={<AlertCircle size={16} />}>
-                        {bookingError}
-                      </Alert>
-                    )}
+                  {bookingError && (
+                    <Alert color="red" variant="light" icon={<AlertCircle size={16} />} py="xs">
+                      {bookingError}
+                    </Alert>
+                  )}
 
-                    <TextInput
-                      label="Nama Lengkap"
-                      placeholder="Contoh: Rian Pratama"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      required
-                    />
+                  <Select
+                    label="Jam Datang (WIB)"
+                    data={timeOptions}
+                    value={timeOptions.some((o) => o.value === bookingTime) ? bookingTime : null}
+                    onChange={(val) => val && setBookingTime(val)}
+                    placeholder={isClosed ? "Outlet tutup" : timeOptions.length === 0 ? "Jam hari ini habis" : "Pilih jam"}
+                    disabled={formDisabled}
+                    searchable
+                    required
+                  />
 
-                    <TextInput
-                      label="Nomor WhatsApp / HP"
-                      placeholder="Contoh: 0812-3456-7890"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      required
-                    />
+                  {!formDisabled && overlappingBlocks.length > 0 && (
+                    <Alert color="yellow" variant="light" icon={<Info size={15} />} py={6}>
+                      <Text size="xs">
+                        Jam <strong>{bookingTime}</strong> ada jadwal{" "}
+                        {overlappingBlocks.map((b) => `${b.technicianName} (${b.startTime}–${b.endTime})`).join(", ")} —{" "}
+                        {activeTechCount > overlappingBlocks.length
+                          ? "teknisi lain masih tersedia."
+                          : "penuh, pilih jam lain."}
+                      </Text>
+                    </Alert>
+                  )}
 
-                    <TextInput
-                      label="Email (Opsional)"
-                      placeholder="nama@email.com"
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                    />
+                  <TextInput
+                    label="Nama"
+                    placeholder="Nama Anda"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.currentTarget.value)}
+                    disabled={formDisabled}
+                    required
+                  />
 
-                    <TextInput
-                      label="Merek & Tipe Laptop"
-                      placeholder="Contoh: ASUS TUF Gaming F15 / MacBook Air M1"
-                      value={deviceInfo}
-                      onChange={(e) => setDeviceInfo(e.target.value)}
-                    />
+                  <TextInput
+                    label="No. WhatsApp"
+                    placeholder="08xxxxxxxxxx"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.currentTarget.value)}
+                    disabled={formDisabled}
+                    required
+                  />
 
-                    <Textarea
-                      label="Gejala / Keluhan Perangkat"
-                      placeholder="Contoh: Kipas bising dan laptop cepat panas saat dipakai render video"
-                      rows={2}
-                      value={reportedIssue}
-                      onChange={(e) => setReportedIssue(e.target.value)}
-                    />
+                  <Textarea
+                    label="Keluhan"
+                    placeholder="Contoh: Ganti pasta, laptop panas, instal ulang"
+                    rows={2}
+                    value={reportedIssue}
+                    onChange={(e) => setReportedIssue(e.currentTarget.value)}
+                    disabled={formDisabled}
+                    required
+                  />
 
-                    <Button
-                      type="submit"
-                      color="codeva"
-                      size="md"
-                      fullWidth
-                      loading={bookingSubmitting}
-                      leftSection={<CheckCircle2 size={16} />}
-                      mt="xs"
-                    >
-                      Konfirmasi Booking Sekarang
-                    </Button>
-                  </Stack>
-                </form>
-              </AppCard>
-            )}
+                  <Button
+                    type="submit"
+                    color="codeva"
+                    size="md"
+                    fullWidth
+                    loading={bookingSubmitting}
+                    disabled={formDisabled}
+                    leftSection={<CheckCircle2 size={16} />}
+                    mt={4}
+                  >
+                    Booking Sekarang
+                  </Button>
+                </Stack>
+              </form>
+            </AppCard>
           </Stack>
         </Box>
       </SimpleGrid>
 
-      {/* Booking Success Modal */}
+      {/* Modal Konfirmasi Sukses */}
       <Modal
         opened={!!bookingSuccess}
         onClose={() => setBookingSuccess(null)}
@@ -619,7 +647,7 @@ export default function CalendarPage() {
           <Group gap="xs">
             <CheckCircle2 size={20} style={{ color: "var(--brand-green)" }} />
             <Title order={4} size="h5" c="var(--text-primary)">
-              Reservasi Berhasil Dibuat
+              Booking Berhasil Dicatat
             </Title>
           </Group>
         }
@@ -629,63 +657,53 @@ export default function CalendarPage() {
       >
         {bookingSuccess && (
           <Stack gap="md">
-            <Text size="sm" c="dimmed">
-              Jadwal servis kamu telah tercatat. Silakan datang ke meja outlet sesuai jam kedatangan.
-            </Text>
-
             <AppCard p="md" style={{ backgroundColor: "var(--surface-elevated)" }}>
               <Stack gap={8} style={{ fontSize: 13 }}>
                 <Group justify="space-between">
-                  <Text size="xs" c="dimmed">
-                    Nomor Booking:
-                  </Text>
+                  <Text size="xs" c="dimmed">Nomor Booking:</Text>
                   <Text size="xs" fw={700} c="codeva.6" style={{ fontFamily: "monospace" }}>
                     {bookingSuccess.bookingNumber}
                   </Text>
                 </Group>
+                {bookingSuccess.ticketNumber && (
+                  <Group justify="space-between">
+                    <Text size="xs" c="dimmed">Kode Tiket:</Text>
+                    <Text size="xs" fw={700} c="var(--text-primary)" style={{ fontFamily: "monospace" }}>
+                      {bookingSuccess.ticketNumber}
+                    </Text>
+                  </Group>
+                )}
                 <Group justify="space-between">
-                  <Text size="xs" c="dimmed">
-                    Layanan:
-                  </Text>
+                  <Text size="xs" c="dimmed">Teknisi:</Text>
+                  <Text size="xs" fw={600} c="var(--text-primary)">{bookingSuccess.technicianName}</Text>
+                </Group>
+                <Group justify="space-between">
+                  <Text size="xs" c="dimmed">Jadwal:</Text>
                   <Text size="xs" fw={600} c="var(--text-primary)">
-                    {bookingSuccess.serviceCategory}
+                    {formatDateIndo(bookingSuccess.bookingDate)} • {bookingSuccess.startTime} WIB
                   </Text>
                 </Group>
                 <Group justify="space-between">
-                  <Text size="xs" c="dimmed">
-                    Tanggal & Jam:
-                  </Text>
-                  <Text size="xs" fw={600} c="var(--text-primary)">
-                    {formatDateIndo(bookingSuccess.bookingDate)} • {bookingSuccess.startTime} – {bookingSuccess.endTime} WIB
-                  </Text>
-                </Group>
-                <Group justify="space-between">
-                  <Text size="xs" c="dimmed">
-                    Nama Pelanggan:
-                  </Text>
-                  <Text size="xs" fw={600} c="var(--text-primary)">
-                    {bookingSuccess.customerName}
-                  </Text>
+                  <Text size="xs" c="dimmed">Nama:</Text>
+                  <Text size="xs" fw={600} c="var(--text-primary)">{bookingSuccess.customerName}</Text>
                 </Group>
               </Stack>
             </AppCard>
 
             <Group justify="flex-end" gap="xs">
-              <Button
-                variant="subtle"
-                color="gray"
-                size="sm"
-                onClick={() => setBookingSuccess(null)}
-              >
+              <Button variant="subtle" color="gray" size="sm" onClick={() => setBookingSuccess(null)}>
                 Tutup
               </Button>
               <Button
                 component={Link}
-                href="/"
+                href={`/tracking?sn=${encodeURIComponent(
+                  bookingSuccess.ticketNumber || bookingSuccess.bookingNumber
+                )}&p=${encodeURIComponent(bookingSuccess.customerPhone.replace(/\D/g, "").slice(-4))}`}
+                variant="light"
                 color="codeva"
                 size="sm"
               >
-                Kembali ke Beranda
+                Lacak Status
               </Button>
             </Group>
           </Stack>

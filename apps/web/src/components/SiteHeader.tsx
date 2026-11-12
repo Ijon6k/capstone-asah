@@ -35,6 +35,9 @@ export function SiteHeader() {
     return pathname === href;
   };
 
+  const outletAddress = process.env.NEXT_PUBLIC_OUTLET_ADDRESS;
+  const outletPhone = process.env.NEXT_PUBLIC_OUTLET_PHONE;
+
   return (
     <Box component="header" style={{ position: "sticky", top: 0, zIndex: 100 }}>
       {/* Top Operational Status Bar */}
@@ -52,19 +55,23 @@ export function SiteHeader() {
           <Group justify="space-between" gap="xs">
             <Group gap="sm" style={{ fontSize: "12px" }}>
               <Text span fw={600} size="xs" c="var(--text-primary)">
-                Outlet Service Center
+                Codeva Service Center
               </Text>
-              <Text span c="dimmed" size="xs" visibleFrom="sm">
-                • Gedung IT Hub Lt. 1, Jl. Telekomunikasi No. 1
-              </Text>
+              {outletAddress && (
+                <Text span c="dimmed" size="xs" visibleFrom="sm">
+                  • {outletAddress}
+                </Text>
+              )}
               <Badge color="codeva" variant="light" size="xs" radius="sm" visibleFrom="xs">
-                Buka: 09.00 - 20.00 WIB
+                Buka: Sen–Sab 10.00 - 22.00 WIB
               </Badge>
             </Group>
             <Group gap="md">
-              <Text span size="xs" c="dimmed" visibleFrom="md">
-                Bantuan: (021) 8089-2244
-              </Text>
+              {outletPhone && (
+                <Text span size="xs" c="dimmed" visibleFrom="md">
+                  Kontak: {outletPhone}
+                </Text>
+              )}
               <Link
                 href="/admin/login"
                 style={{

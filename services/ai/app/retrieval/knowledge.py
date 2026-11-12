@@ -8,7 +8,7 @@ KNOWLEDGE_ENTRIES = [
     {
         "topic": "JAM_OPERASIONAL",
         "keywords": ["buka", "tutup", "jam", "operasional", "hari", "minggu", "libur", "sabtu"],
-        "answer": "Outlet servis Codeva buka setiap hari Senin sampai Sabtu pukul 09.00 - 20.00 WIB, dan hari Minggu pukul 10.00 - 17.00 WIB. Saat tanggal merah tertentu kami tetap melayani dengan konfirmasi terlebih dahulu ya!",
+        "answer": "Outlet servis Codeva buka setiap hari Senin sampai Sabtu pukul 10.00 - 22.00 WIB, dan tutup pada hari Minggu. Kamu bisa cek jam jadwal yang masih kosong langsung di halaman Booking Servis ya!",
     },
     {
         "topic": "LOKASI",

@@ -13,9 +13,9 @@
 - **Kanal Kontak Resmi**: Portal web resmi Codeva ServiceHub, live chat asisten virtual, dan WhatsApp Helpdesk.
 
 ### 1.2 Jam Operasional Layanan
-- **Senin s/d Sabtu**: 09.00 – 20.00 WIB
-- **Minggu**: 10.00 – 17.00 WIB
-- **Hari Libur Nasional / Tanggal Merah**: Buka operasional terbatas dengan teknisi piket (disarankan melakukan reservasi melalui Kalender Ketersediaan).
+- **Senin s/d Sabtu**: 10.00 – 22.00 WIB
+- **Minggu**: Tutup
+- **Hari Libur Nasional / Tanggal Merah**: Operasional mengikuti jadwal teknisi piket yang aktif pada halaman Booking Servis.
 
 ---
 

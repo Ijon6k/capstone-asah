@@ -1,34 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { query } from "../config/database.ts";
 import { availabilityQuerySchema, calendarRangeQuerySchema } from "../validators/index.ts";
-
-// Helper: Konversi "HH:mm" ke menit sejak 00:00
-function timeToMinutes(timeStr: string): number {
-  const [h, m] = timeStr.split(":").map(Number);
-  return h * 60 + m;
-}
-
-// Helper: Konversi menit ke "HH:mm"
-function minutesToTime(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
-}
-
-// Helper: Waktu saat ini di Asia/Jakarta
-function getJakartaNow(): { dateStr: string; minutesNow: number } {
-  const now = new Date();
-  const jakartaStr = now.toLocaleString("en-US", { timeZone: "Asia/Jakarta" });
-  const jakartaDate = new Date(jakartaStr);
-
-  const year = jakartaDate.getFullYear();
-  const month = (jakartaDate.getMonth() + 1).toString().padStart(2, "0");
-  const day = jakartaDate.getDate().toString().padStart(2, "0");
-  const dateStr = `${year}-${month}-${day}`;
-
-  const minutesNow = jakartaDate.getHours() * 60 + jakartaDate.getMinutes();
-  return { dateStr, minutesNow };
-}
+import { timeToMinutes, minutesToTime, getJakartaNow } from "../utils/ticketBookingSync.ts";
 
 export async function listServiceCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -42,6 +15,19 @@ export async function listServiceCategories(req: Request, res: Response, next: N
   } catch (error) {
     next(error);
   }
+}
+
+function ticketBelongsToTech(ticket: any, tech: any): boolean {
+  if (ticket.technician_id) {
+    return ticket.technician_id === tech.id;
+  }
+  if (ticket.technician_name && tech.full_name) {
+    return (
+      String(ticket.technician_name).trim().toLowerCase() ===
+      String(tech.full_name).trim().toLowerCase()
+    );
+  }
+  return false;
 }
 
 export async function getAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -86,6 +72,9 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
           isPast: true,
           isClosed: false,
           totalActiveTechnicians: 0,
+          operatingHours: { isOpen: false, openTime: null, closeTime: null },
+          activeTechnicians: [],
+          scheduledBlocks: [],
           slots: [],
           message: "Tanggal yang dipilih telah berlalu.",
         },
@@ -95,7 +84,7 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
 
     // 4. Ambil teknisi yang aktif bekerja pada tanggal ini
     const techSql = `
-      SELECT t.id, t.full_name, t.title, s.start_time, s.end_time
+      SELECT t.id, t.full_name, t.title, t.max_daily_capacity, s.start_time, s.end_time
       FROM technicians t
       JOIN technician_schedules s ON s.technician_id = t.id AND s.day_of_week = $1 AND s.is_active = TRUE
       WHERE t.is_active = TRUE
@@ -121,49 +110,94 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
           isPast: false,
           isClosed: true,
           totalActiveTechnicians: 0,
+          operatingHours: { isOpen: false, openTime: null, closeTime: null },
+          activeTechnicians: [],
+          scheduledBlocks: [],
           slots: [],
-          message: "Tidak ada teknisi yang bertugas pada tanggal ini atau outlet tutup.",
+          message: dayOfWeek === 0
+            ? "Outlet tutup pada hari Minggu. Buka kembali Senin–Sabtu pukul 10:00 – 22:00 WIB."
+            : "Tidak ada teknisi yang bertugas pada tanggal ini atau outlet tutup.",
         },
       });
       return;
     }
 
-    // 5. Ambil data break dan existing bookings untuk teknisi aktif
+    // 5. Ambil data break, existing bookings, dan tiket terjadwal toko internal (unlinked)
     const techIds = activeTechs.map((t: any) => t.id);
 
-    const breaks = await query(
-      `SELECT technician_id, start_time, end_time, label
-       FROM technician_breaks
-       WHERE technician_id = ANY($1::uuid[]) AND day_of_week = $2`,
-      [techIds, dayOfWeek]
-    );
+    const [breaks, bookings, scheduledTickets] = await Promise.all([
+      query(
+        `SELECT technician_id, start_time, end_time, label
+         FROM technician_breaks
+         WHERE technician_id = ANY($1::uuid[]) AND day_of_week = $2`,
+        [techIds, dayOfWeek]
+      ),
+      query(
+        `SELECT b.technician_id, t.full_name AS technician_name, b.start_time, b.end_time
+         FROM bookings b
+         LEFT JOIN technicians t ON t.id = b.technician_id
+         WHERE b.booking_date = $1::date
+           AND b.status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+           AND ($2::uuid IS NULL OR b.technician_id = $2::uuid)`,
+        [date, technicianId || null]
+      ),
+      query(
+        `SELECT technician_id, technician_name,
+                TO_CHAR(scheduled_at AT TIME ZONE 'Asia/Jakarta', 'HH24:MI') AS start_time,
+                COALESCE(duration_minutes, 60) AS duration_minutes
+         FROM service_tickets
+         WHERE scheduled_at IS NOT NULL
+           AND (scheduled_at AT TIME ZONE 'Asia/Jakarta')::date = $1::date
+           AND booking_id IS NULL
+           AND status NOT IN ('Completed', 'Billed', 'Cancelled')`,
+        [date]
+      ),
+    ]);
 
-    const bookings = await query(
-      `SELECT technician_id, start_time, end_time
-       FROM bookings
-       WHERE technician_id = ANY($1::uuid[])
-         AND booking_date = $2::date
-         AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')`,
-      [techIds, date]
-    );
-
-    // 6. Tentukan rentang jam kerja terluas
+    // 6. Tentukan rentang jam kerja terluas & indeks kesibukan tiap teknisi
     let minStart = 24 * 60;
     let maxEnd = 0;
+    const busyByTech = new Map<string, Array<{ startMin: number; endMin: number }>>();
+    const jobCountByTech = new Map<string, number>();
+
     for (const tech of activeTechs) {
       const startMin = timeToMinutes(tech.start_time);
       const endMin = timeToMinutes(tech.end_time);
       if (startMin < minStart) minStart = startMin;
       if (endMin > maxEnd) maxEnd = endMin;
+
+      const techBookings = bookings
+        .filter((b: any) => b.technician_id === tech.id)
+        .map((b: any) => ({
+          startMin: timeToMinutes(b.start_time),
+          endMin: timeToMinutes(b.end_time),
+        }));
+
+      const techTickets = scheduledTickets
+        .filter((st: any) => ticketBelongsToTech(st, tech))
+        .map((st: any) => {
+          const stStart = timeToMinutes(st.start_time);
+          return {
+            startMin: stStart,
+            endMin: stStart + Number(st.duration_minutes || 60),
+          };
+        });
+
+      const combined = [...techBookings, ...techTickets];
+      busyByTech.set(tech.id, combined);
+      jobCountByTech.set(tech.id, combined.length);
     }
 
     // 7. Hitung ketersediaan slot waktu
-    const slotsMap = new Map<string, {
-      time: string;
-      endTime: string;
-      availableTechnicians: Array<{ id: string; name: string }>;
-      capacity: number;
-    }>();
+    const slotsMap = new Map<
+      string,
+      {
+        time: string;
+        endTime: string;
+        availableTechnicians: Array<{ id: string; name: string }>;
+        capacity: number;
+      }
+    >();
 
     for (let currentSlot = minStart; currentSlot + serviceDuration <= maxEnd; currentSlot += slotInterval) {
       // Jika hari ini, abaikan slot yang sudah lewat (buffer 30 menit ke depan)
@@ -187,6 +221,13 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
           continue;
         }
 
+        // Cek apakah kuota harian teknisi sudah penuh
+        const dailyJobs = jobCountByTech.get(tech.id) || 0;
+        const maxDaily = Number(tech.max_daily_capacity || 6);
+        if (dailyJobs >= maxDaily) {
+          continue;
+        }
+
         // Apakah bertabrakan dengan istirahat?
         const techBreaks = breaks.filter((b: any) => b.technician_id === tech.id);
         const hasBreakConflict = techBreaks.some((b: any) => {
@@ -196,14 +237,12 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
         });
         if (hasBreakConflict) continue;
 
-        // Apakah bertabrakan dengan booking lain?
-        const techBookings = bookings.filter((b: any) => b.technician_id === tech.id);
-        const hasBookingConflict = techBookings.some((b: any) => {
-          const bStart = timeToMinutes(b.start_time);
-          const bEnd = timeToMinutes(b.end_time);
-          return slotStart < bEnd && slotEnd > bStart;
-        });
-        if (hasBookingConflict) continue;
+        // Apakah bertabrakan dengan booking lain atau tiket terjadwal di toko?
+        const techBusy = busyByTech.get(tech.id) || [];
+        const hasConflict = techBusy.some(
+          (item) => slotStart < item.endMin && slotEnd > item.startMin
+        );
+        if (hasConflict) continue;
 
         availableForThisSlot.push({
           id: tech.id,
@@ -223,6 +262,39 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
 
     const availableSlots = Array.from(slotsMap.values());
 
+    const activeTechsSummary = activeTechs.map((t: any) => ({
+      id: t.id,
+      name: t.full_name,
+      title: t.title,
+      startTime: String(t.start_time).slice(0, 5),
+      endTime: String(t.end_time).slice(0, 5),
+    }));
+
+    const selectedTechObj = technicianId
+      ? activeTechs.find((t: any) => t.id === technicianId)
+      : null;
+
+    const scheduledBlocks = [
+      ...bookings.map((b: any) => ({
+        startTime: String(b.start_time).slice(0, 5),
+        endTime: String(b.end_time).slice(0, 5),
+        technicianName: b.technician_name || "Teknisi Outlet",
+        source: "booking" as const,
+      })),
+      ...scheduledTickets
+        .filter((st: any) => !selectedTechObj || ticketBelongsToTech(st, selectedTechObj))
+        .map((st: any) => {
+          const stStart = timeToMinutes(st.start_time);
+          const stEnd = stStart + Number(st.duration_minutes || 60);
+          return {
+            startTime: String(st.start_time).slice(0, 5),
+            endTime: minutesToTime(stEnd),
+            technicianName: st.technician_name || "Teknisi Outlet",
+            source: "ticket" as const,
+          };
+        }),
+    ].sort((a, b) => a.startTime.localeCompare(b.startTime));
+
     res.json({
       success: true,
       data: {
@@ -233,6 +305,13 @@ export async function getAvailability(req: Request, res: Response, next: NextFun
         isPast: false,
         isClosed: false,
         totalActiveTechnicians: activeTechs.length,
+        operatingHours: {
+          isOpen: true,
+          openTime: minutesToTime(minStart),
+          closeTime: minutesToTime(maxEnd),
+        },
+        activeTechnicians: activeTechsSummary,
+        scheduledBlocks,
         slots: availableSlots,
       },
     });
@@ -250,45 +329,63 @@ export async function getCalendarOverview(req: Request, res: Response, next: Nex
     let endDateStr = validated.endDate;
 
     if (!startDateStr || !endDateStr) {
-      const year = validated.year || new Date().getFullYear();
-      const month = validated.month || new Date().getMonth() + 1;
-      const firstDay = new Date(year, month - 1, 1);
-      const lastDay = new Date(year, month, 0);
+      const [yNow, mNow] = todayJakarta.split("-").map(Number);
+      const year = validated.year || yNow;
+      const month = validated.month || mNow;
+      const lastDay = new Date(Date.UTC(year, month, 0));
 
       const mStr = month.toString().padStart(2, "0");
       startDateStr = `${year}-${mStr}-01`;
-      endDateStr = `${year}-${mStr}-${lastDay.getDate().toString().padStart(2, "0")}`;
+      endDateStr = `${year}-${mStr}-${lastDay.getUTCDate().toString().padStart(2, "0")}`;
     }
 
-    // Ambil semua teknisi aktif beserta jadwal dan cuti
-    const schedules = await query(`
-      SELECT s.technician_id, s.day_of_week
-      FROM technician_schedules s
-      JOIN technicians t ON t.id = s.technician_id
-      WHERE s.is_active = TRUE AND t.is_active = TRUE
-    `);
-
-    const leaves = await query(`
-      SELECT technician_id, start_date, end_date
-      FROM technician_leaves
-      WHERE end_date >= $1::date AND start_date <= $2::date
-    `, [startDateStr, endDateStr]);
-
-    const bookings = await query(`
-      SELECT booking_date, COUNT(*) as count
-      FROM bookings
-      WHERE booking_date >= $1::date AND booking_date <= $2::date
-        AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
-      GROUP BY booking_date
-    `, [startDateStr, endDateStr]);
+    // Ambil semua teknisi aktif beserta jadwal, kapasitas harian, dan cuti
+    const [schedules, leaves, bookings, unlinkedTickets] = await Promise.all([
+      query(`
+        SELECT s.technician_id, s.day_of_week, t.max_daily_capacity
+        FROM technician_schedules s
+        JOIN technicians t ON t.id = s.technician_id
+        WHERE s.is_active = TRUE AND t.is_active = TRUE
+      `),
+      query(
+        `SELECT technician_id, start_date, end_date
+         FROM technician_leaves
+         WHERE end_date >= $1::date AND start_date <= $2::date`,
+        [startDateStr, endDateStr]
+      ),
+      query(
+        `SELECT booking_date, COUNT(*) as count
+         FROM bookings
+         WHERE booking_date >= $1::date AND booking_date <= $2::date
+           AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+         GROUP BY booking_date`,
+        [startDateStr, endDateStr]
+      ),
+      query(
+        `SELECT (scheduled_at AT TIME ZONE 'Asia/Jakarta')::date AS ticket_date, COUNT(*) as count
+         FROM service_tickets
+         WHERE scheduled_at IS NOT NULL
+           AND (scheduled_at AT TIME ZONE 'Asia/Jakarta')::date >= $1::date
+           AND (scheduled_at AT TIME ZONE 'Asia/Jakarta')::date <= $2::date
+           AND booking_id IS NULL
+           AND status NOT IN ('Completed', 'Billed', 'Cancelled')
+         GROUP BY 1`,
+        [startDateStr, endDateStr]
+      ),
+    ]);
 
     const bookingCountMap = new Map<string, number>();
-    for (const b of bookings) {
-      const dateKey = b.booking_date instanceof Date ? b.booking_date.toISOString().split("T")[0] : String(b.booking_date);
-      bookingCountMap.set(dateKey, Number(b.count));
-    }
+    const addToDateMap = (rows: any[], fieldName: string) => {
+      for (const r of rows) {
+        const raw = r[fieldName];
+        const dateKey = raw instanceof Date ? raw.toISOString().split("T")[0] : String(raw).slice(0, 10);
+        bookingCountMap.set(dateKey, (bookingCountMap.get(dateKey) || 0) + Number(r.count || 0));
+      }
+    };
+    addToDateMap(bookings, "booking_date");
+    addToDateMap(unlinkedTickets, "ticket_date");
 
-    // Iterasi setiap hari dalam rentang tanggal
+    // Iterasi setiap hari dalam rentang tanggal menggunakan UTC murni agar bebas pergeseran timezone
     const results: Array<{
       date: string;
       status: "available" | "limited" | "fully_booked" | "closed" | "past";
@@ -297,15 +394,15 @@ export async function getCalendarOverview(req: Request, res: Response, next: Nex
       dayOfWeek: number;
     }> = [];
 
-    const start = new Date(startDateStr);
-    const end = new Date(endDateStr);
+    const start = new Date(`${startDateStr}T00:00:00Z`);
+    const end = new Date(`${endDateStr}T00:00:00Z`);
 
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const curYear = d.getFullYear();
-      const curMonth = (d.getMonth() + 1).toString().padStart(2, "0");
-      const curDay = d.getDate().toString().padStart(2, "0");
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      const curYear = d.getUTCFullYear();
+      const curMonth = (d.getUTCMonth() + 1).toString().padStart(2, "0");
+      const curDay = d.getUTCDate().toString().padStart(2, "0");
       const dateKey = `${curYear}-${curMonth}-${curDay}`;
-      const dayOfWeek = d.getDay();
+      const dayOfWeek = d.getUTCDay();
 
       if (dateKey < todayJakarta) {
         results.push({
@@ -319,22 +416,22 @@ export async function getCalendarOverview(req: Request, res: Response, next: Nex
       }
 
       // Hitung teknisi yang bertugas pada hari tersebut dan tidak cuti
-      const scheduledTechIds = new Set(
-        schedules
-          .filter((s: any) => s.day_of_week === dayOfWeek)
-          .map((s: any) => s.technician_id)
-      );
-
-      // Kurangi yang cuti
-      for (const leave of leaves) {
-        const lStart = leave.start_date instanceof Date ? leave.start_date.toISOString().split("T")[0] : String(leave.start_date);
-        const lEnd = leave.end_date instanceof Date ? leave.end_date.toISOString().split("T")[0] : String(leave.end_date);
-        if (dateKey >= lStart && dateKey <= lEnd) {
-          scheduledTechIds.delete(leave.technician_id);
+      const techCapMap = new Map<string, number>();
+      for (const s of schedules) {
+        if (s.day_of_week === dayOfWeek) {
+          techCapMap.set(s.technician_id, Number(s.max_daily_capacity || 6));
         }
       }
 
-      const activeCount = scheduledTechIds.size;
+      for (const leave of leaves) {
+        const lStart = leave.start_date instanceof Date ? leave.start_date.toISOString().split("T")[0] : String(leave.start_date).slice(0, 10);
+        const lEnd = leave.end_date instanceof Date ? leave.end_date.toISOString().split("T")[0] : String(leave.end_date).slice(0, 10);
+        if (dateKey >= lStart && dateKey <= lEnd) {
+          techCapMap.delete(leave.technician_id);
+        }
+      }
+
+      const activeCount = techCapMap.size;
       const booked = bookingCountMap.get(dateKey) || 0;
 
       if (activeCount === 0) {
@@ -346,8 +443,7 @@ export async function getCalendarOverview(req: Request, res: Response, next: Nex
           dayOfWeek,
         });
       } else {
-        // Asumsi kapasitas rata-rata 6 slot per teknisi per hari
-        const approxCapacity = activeCount * 6;
+        const approxCapacity = Array.from(techCapMap.values()).reduce((sum, cap) => sum + cap, 0);
         let status: "available" | "limited" | "fully_booked" = "available";
         if (booked >= approxCapacity) {
           status = "fully_booked";

@@ -79,7 +79,7 @@ export function SiteFooter() {
                     Senin — Sabtu
                   </Text>
                   <Text size="xs" c="dimmed">
-                    09.00 — 20.00 WIB
+                    10.00 — 22.00 WIB
                   </Text>
                 </Box>
               </Group>
@@ -90,7 +90,7 @@ export function SiteFooter() {
                     Minggu & Libur Nasional
                   </Text>
                   <Text size="xs" c="dimmed">
-                    10.00 — 17.00 WIB
+                    Tutup / Libur
                   </Text>
                 </Box>
               </Group>
@@ -100,19 +100,19 @@ export function SiteFooter() {
           {/* Location & Contact */}
           <Stack gap="xs">
             <Title order={5} size="xs" fw={700} tt="uppercase" c="var(--text-muted)" style={{ letterSpacing: "0.06em" }}>
-              Lokasi Outlet
+              Outlet & Bantuan
             </Title>
             <Stack gap={6} style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               <Group gap={6} align="flex-start">
                 <MapPin size={14} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
                 <Text size="xs" lh={1.5} c="var(--text-secondary)">
-                  Gedung IT Hub Lt. 1, Jl. Telekomunikasi No. 1, Terusan Buahbatu, Bandung
+                  {process.env.NEXT_PUBLIC_OUTLET_ADDRESS || "Outlet Codeva ServiceHub"}
                 </Text>
               </Group>
               <Group gap={6} mt={4}>
                 <Phone size={14} style={{ color: "var(--brand-green)", flexShrink: 0 }} />
                 <Text size="xs" c="var(--text-secondary)">
-                  (021) 8089-2244 / 0812-9876-5432
+                  {process.env.NEXT_PUBLIC_OUTLET_PHONE || "Konsultasi via Live Chat / WhatsApp"}
                 </Text>
               </Group>
             </Stack>

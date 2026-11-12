@@ -75,13 +75,13 @@ export function FooterWrapper() {
             <li className="flex justify-between">
               <span>Senin - Sabtu:</span>
               <span className="text-zinc-200 font-medium">
-                09.00 - 20.00 WIB
+                10.00 - 22.00 WIB
               </span>
             </li>
             <li className="flex justify-between">
               <span>Minggu & Libur:</span>
               <span className="text-zinc-200 font-medium">
-                10.00 - 17.00 WIB
+                Tutup
               </span>
             </li>
             <li className="pt-2 text-[11px] text-emerald-400 font-medium">
