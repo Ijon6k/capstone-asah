@@ -24,3 +24,4 @@ if [ "$SEED_DEMO" = "true" ] || [ "$SEED_DEMO" = "1" ]; then
 else
     echo "[Codeva DB Init] SEED_DEMO=false atau tidak diset. Database diinisialisasi bersih untuk production."
 fi
+
