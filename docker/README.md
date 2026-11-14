@@ -8,8 +8,9 @@ Folder `docker/` berisi file override untuk kebutuhan **pengembangan lokal dari 
 
 | File | Posisi | Fungsi |
 | :--- | :--- | :--- |
-| `compose.yaml` | Root | Default production / quick demo (pull prebuilt image dari `docker.io`, tanpa WAHA) |
-| `compose.waha.yaml` | Root | Opsional kontainer `codeva_waha` untuk gateway WhatsApp berbasis scan QR |
+| `compose.yaml` | Root | Default production / quick demo (pull prebuilt image dari `docker.io`, webchat standar tanpa WAHA) |
+| `compose.full.yaml` | Root | **All-In-One lengkap + WAHA** dalam 1 file tunggal (ideal untuk PaaS GUI seperti Dokploy, Coolify, Portainer) |
+| `compose.waha.yaml` | Root | File modular terpisah kontainer `codeva_waha` untuk mode multi-compose (`-f compose.yaml -f compose.waha.yaml`) |
 | `docker/compose.build.yaml` | `docker/` | Override `build:` dari `Dockerfile` lokal (`apps/web`, `CodevaDashboard`, `services/api`, `services/ai`) |
 | `docker/compose.dev.yaml` | `docker/` | Override live-mount source code & expose PostgreSQL di `127.0.0.1:5432` |
 | `docker/compose.prod.yaml` | `docker/` | Override `restart: always` & batasan memori kontainer |

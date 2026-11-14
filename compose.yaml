@@ -5,7 +5,8 @@
 # CodevaDashboard atau build lokal).
 #
 # Mode tambahan:
-#   + WAHA (WhatsApp QR):   -f compose.yaml -f compose.waha.yaml up -d
+#   + PaaS / Dokploy / Coolify (lengkap + WAHA 1 file): compose.full.yaml
+#   + WAHA (WhatsApp QR) multi-file: -f compose.yaml -f compose.waha.yaml up -d
 #   + Build dari source:    -f compose.yaml -f docker/compose.build.yaml up -d --build
 #   + Resource/Restart VPS: -f compose.yaml -f docker/compose.prod.yaml up -d
 # ==============================================================================
