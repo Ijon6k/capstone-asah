@@ -158,10 +158,15 @@ Cocok untuk development lokal tanpa domain HTTPS atau UMKM yang ingin scan QR la
    - `WHATSAPP_PROVIDER=waha`
    - `WAHA_API_KEY`, `WAHA_DASHBOARD_PASSWORD`, `WAHA_WEBHOOK_HMAC_KEY` (isi string acak aman)
    - `WAHA_SESSION=default`
-2. Jalankan stack beserta file override WAHA:
-   ```bash
-   docker compose -f compose.yaml -f compose.waha.yaml up -d
-   ```
+2. Jalankan stack:
+   - **Mode CLI VPS (Multi-File):**
+     ```bash
+     docker compose -f compose.yaml -f compose.waha.yaml up -d
+     ```
+   - **Mode PaaS GUI / Dokploy / Coolify (1 File Tunggal Lengkap):**
+     ```bash
+     docker compose -f compose.full.yaml up -d
+     ```
 3. Buka Dashboard WAHA di `http://localhost:38085/dashboard/` dan login dengan `WAHA_DASHBOARD_USERNAME` (`admin`) & `WAHA_DASHBOARD_PASSWORD`.
 4. Jika Worker berstatus `not connected`, klik ikon edit/connect Server lalu tempel nilai `WAHA_API_KEY` dari `.env` -> **Save**.
 5. Klik **Start New** -> pastikan **Name = `default`** -> biarkan **Webhooks kosong** *(sudah terpasang otomatis lewat environment container)* -> klik **Create & Start**.
@@ -219,6 +224,21 @@ Membutuhkan domain HTTPS publik dan akun Meta Business yang telah terverifikasi:
 
 ---
 
-## 7. Build Lokal & Push Image ke `docker.io`
+## 7. Deployment ke PaaS (Dokploy / Coolify / Portainer)
+
+Jika Anda mendeploy menggunakan antarmuka grafis (GUI) seperti Dokploy atau Coolify yang mengharuskan **1 file compose saja**:
+
+1. **Gunakan file `compose.full.yaml`** di root repository. File ini sudah menyatukan ke-7 service (`codeva_proxy`, `codeva_web`, `codeva_internal_web`, `codeva_api`, `codeva_ai`, `codeva_postgres`, dan `codeva_waha`) serta semua volume persisten.
+2. **Langkah di Dokploy:**
+   - Masuk ke Dokploy Dashboard -> Buat Project / Service baru -> Pilih **Compose**.
+   - Pada source provider, pilih **GitHub** (atau Git) lalu hubungkan ke repository Anda (branch `main`).
+   - Pada kolom **Compose Path**, isi: `compose.full.yaml` (atau jika memilih Webchat tanpa WhatsApp WAHA, isi `compose.yaml`).
+   - Buka tab **Environment**, salin isi `.env` Anda (termasuk `POSTGRES_PASSWORD`, `ADMIN_PASSWORD`, `JWT_SECRET`, dsb).
+   - Klik **Deploy**.
+3. Dokploy otomatis menarik seluruh prebuilt container dari Docker Hub, menginisialisasi database PostgreSQL, menyalakan Caddy proxy, dan mengaktifkan WAHA QR gateway pada port `38085`.
+
+---
+
+## 8. Build Lokal & Push Image ke `docker.io`
 
 Untuk kebutuhan development dari source Dockerfile atau mem-build & mem-push ulang image ke Docker Hub, lihat panduan lengkapnya di [docker/README.md](docker/README.md).
