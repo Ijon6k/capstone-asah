@@ -24,6 +24,7 @@ pip-log.txt
 pip-delete-this-directory.txt
 .ipynb_checkpoints
 *.joblib
+!models/*.joblib
 *.pkl
 data-science/datasets/raw/*
 !data-science/datasets/raw/README.md
