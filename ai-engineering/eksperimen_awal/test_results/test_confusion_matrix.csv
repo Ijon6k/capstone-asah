@@ -1,0 +1,6 @@
+,pred_service_status,pred_service_information,pred_technician_availability,pred_complaint,pred_other
+true_service_status,4,0,1,0,0
+true_service_information,0,5,0,0,0
+true_technician_availability,0,0,5,0,0
+true_complaint,0,0,0,5,0
+true_other,0,0,0,0,5

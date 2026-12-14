@@ -1,0 +1,34 @@
+{
+  "di_luar_konteks": {
+    "ditolak_gerbang_model": [
+      14,
+      15
+    ],
+    "tidak_dijawab_substantif": [
+      15,
+      15
+    ]
+  },
+  "di_luar_konteks_sulit": {
+    "ditolak_gerbang_model": [
+      3,
+      3
+    ],
+    "tidak_dijawab_substantif": [
+      3,
+      3
+    ]
+  },
+  "dalam_konteks": {
+    "SALAH_ditolak_gerbang": [
+      0,
+      12
+    ],
+    "dijawab_substantif": [
+      12,
+      12
+    ]
+  },
+  "kondisi": "tanpa LLM, backend di-stub, RAG mode leksikal (model embedding tidak dapat diunduh di sandbox); mengukur gerbang model intent + rantai fallback, BUKAN kualitas jawaban LLM",
+  "catatan": "Format: [jumlah, total]. Pertanyaan ditulis baru, tidak identik dengan data latih/uji."
+}

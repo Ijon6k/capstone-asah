@@ -1,13 +1,28 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.router import api_router
 from .config import settings
+from .retrieval.rag_engine import rag_engine
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Warm-up RAG di background agar service langsung siap menerima request (unduh model embedding bisa lama).
+    # Jika belum selesai saat ada request, retrieve() menunggu lock inisialisasi.
+    task = asyncio.create_task(asyncio.to_thread(rag_engine.initialize_and_index))
+    yield
+    task.cancel()
+
 
 app = FastAPI(
     title="Codeva ServiceHub AI Service",
     description="Microservice pemrosesan bahasa alami, RAG, dan tool calling untuk Codeva ServiceHub",
-    version="1.0.0",
+    version="1.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

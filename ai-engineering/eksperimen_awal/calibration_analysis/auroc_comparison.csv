@@ -1,0 +1,7 @@
+model,measure,n_wrong,auroc,ci95_low,ci95_high,diff_vs_svm_raw_margin,diff_ci95_low,diff_ci95_high
+svm_raw,margin,40,0.927041,0.889560,0.959714,,,
+svm_raw,top_score,40,0.864909,0.814880,0.907312,-0.062132,-0.107484,-0.021831
+sigmoid_ensemble,p_max,34,0.896697,0.839863,0.943119,-0.030344,-0.063830,-0.000497
+sigmoid_ensemble,p_margin,34,0.895513,0.840693,0.944344,-0.031528,-0.065384,-0.001514
+sigmoid_single,p_max,32,0.891982,0.839867,0.938361,-0.035059,-0.071221,-0.002465
+sigmoid_single,p_margin,32,0.884605,0.831225,0.932034,-0.042436,-0.080850,-0.007156

@@ -1,0 +1,54 @@
+{
+  "model_name": "intent_classifier",
+  "model_version": "2.1.0-ae",
+  "task": "text_classification (5 intent)",
+  "labels": [
+    "service_status",
+    "service_information",
+    "technician_availability",
+    "complaint",
+    "other"
+  ],
+  "algorithm": "CalibratedClassifierCV(sigmoid) di atas Pipeline TF-IDF + LR",
+  "config": {
+    "clf": "lr",
+    "features": "char",
+    "ngram": [
+      3,
+      5
+    ],
+    "C": 10.0,
+    "keep_qmark": true
+  },
+  "confidence_threshold": 0.55,
+  "threshold_rule": "akurasi diterima >= 0.95 dan cakupan >= 0.7 pada OOF train",
+  "training_date": "2026-12-06",
+  "train_file": "intent_v2.csv",
+  "train_sha256": "c81bd803a8e4bebddce17b0e5de6f05e75b51d3c14bb8d9f4689522eef77efdc",
+  "n_train": 545,
+  "dataset_type": "synthetic_hand_written (dibuat tim AE; bukan percakapan pelanggan nyata)",
+  "env": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.2.6",
+    "pandas": "3.1.2"
+  },
+  "cv": {
+    "baseline_f1": 0.9168824967007977,
+    "tuned_f1": 0.9259565933085157,
+    "tuned_f1_std": 0.015179247571875887,
+    "oof_calibrated_f1": 0.9284749977960448,
+    "nested_f1": 0.9187994224835402
+  },
+  "test": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 25
+  },
+  "limitations": [
+    "Data sintetis tulisan tangan; belum diuji pada chat pelanggan nyata.",
+    "Test set hanya 25 baris dan sudah pernah dilihat berkali-kali -> estimasi kasar.",
+    "Tidak ada kelas HUMAN_HANDOFF / GENERAL_FAQ; handoff ditangani aturan eksplisit di assistant.py."
+  ],
+  "artifact_filename": "intent_classifier.joblib"
+}
