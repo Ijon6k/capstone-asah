@@ -1,0 +1,29 @@
+{
+  "model_name": "sentiment_classifier",
+  "model_version": "1.0.0-ae",
+  "labels": [
+    "negatif",
+    "positif"
+  ],
+  "config": "svm_word1-2",
+  "train_file": "sentiment_train.csv",
+  "n_train": 191,
+  "dataset_type": "synthetic_hand_written",
+  "training_date": "2026-12-05",
+  "cv_macro_f1": 0.7528340570377873,
+  "test": {
+    "macro_f1": 0.9245757385292269,
+    "accuracy": 0.925,
+    "n": 40
+  },
+  "env": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1"
+  },
+  "limitations": [
+    "Data sintetis, bukan ulasan Codeva asli.",
+    "Hanya positif/negatif, tanpa netral.",
+    "Ulasan campuran/sarkasme tidak ditangani dengan baik."
+  ],
+  "artifact_filename": "sentiment_classifier.joblib"
+}

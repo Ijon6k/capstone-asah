@@ -1,0 +1,24 @@
+text,intent,prediksi,confidence,benar
+bang kemarin gue servis termal paste ntu gransinya brp lama ya,service_information,complaint,0.8532,False
+min garansi ganti ram brp bulan,service_information,service_information,0.7839,True
+biaya reset bios brp ya kak,service_information,service_information,0.5225,True
+"kmrn gue servis lcd, kalo mau klaim garansi ribet ga?",service_information,service_information,0.9755,True
+buka jam brp hr sabtu bang,service_information,other,0.4977,False
+bisa transfer bank ga bayarnya,service_information,service_information,0.8406,True
+bang laptop gw yg kmrn udh bisa diambil ga,service_status,service_status,0.8792,True
+statusnya gmn ya servisan gue,service_status,service_status,0.7532,True
+"kemarin gue titip laptop, sekarang udah sampe mana prosesnya?",service_status,service_status,0.9431,True
+"udh selesai blm laptopnya min, nomor notanya tkt-5c20f8",service_status,service_status,0.9241,True
+besok pagi ada teknisi kosong ga bang,technician_availability,technician_availability,0.9562,True
+"kmrn gue booking, hari kamis masih ada slot ga?",technician_availability,technician_availability,0.8024,True
+hari ini teknisinya lg ada di toko ga min,technician_availability,technician_availability,0.8926,True
+"bisa dtg sore ini ga, teknisinya free?",technician_availability,technician_availability,0.8928,True
+"kmrn gue servis fan tp malah berisik, gimana sih",complaint,complaint,0.8419,True
+"udh 5 hari ga ada kabar, kecewa bgt",complaint,complaint,0.9602,True
+"pelayanannya lambat banget, ga puas gue",complaint,complaint,0.9447,True
+"laptop gue abis servis malah ga bisa nyala, tanggung jawab",complaint,complaint,0.9511,True
+bang tau cara bikin logo ga,other,other,0.5826,True
+kmrn gue liat konser seru bgt,other,complaint,0.606,False
+harga emas hari ini brp,other,other,0.9522,True
+rekomendasiin hp murah dong,other,other,0.9737,True
+gimana cara ngerjain soal matematika ini,other,other,0.8695,True

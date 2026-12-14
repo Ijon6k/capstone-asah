@@ -1,0 +1,2 @@
+config,n_test,n_correct,accuracy,accuracy_ci95_wilson_low,accuracy_ci95_wilson_high,macro_precision,macro_recall,macro_f1,macro_f1_ci95_bootstrap_low,macro_f1_ci95_bootstrap_high
+svm_char_A,25,24,0.960000,0.804555,0.992904,0.966667,0.960000,0.959596,0.868132,1.000000

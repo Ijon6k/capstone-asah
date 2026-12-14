@@ -1,0 +1,19 @@
+csv_row,text,true,pred,top_score,second_score,margin,true_score,gap_pred_minus_true,true_class_rank,top_score_pct_among_correct,margin_pct_among_correct,top_score_pct_among_all,margin_pct_among_all
+352,"Lama amat sih, udah selesai belum laptop gue? Capek nunggu",complaint,service_status,0.420860,-0.585294,1.006155,-0.952909,1.373769,3,45.578231,46.258503,49.896050,50.519751
+158,"Laptop gue udah 6 tahun, masih diterima servis gak?",service_information,service_status,0.170193,-0.654911,0.825104,-0.702018,0.872211,3,23.809524,34.467120,28.482328,39.501040
+192,Bisa request teknisi datang ke rumah buat repair laptop nggak?,service_information,technician_availability,0.220226,-0.547757,0.767984,-0.547757,0.767984,2,27.437642,28.798186,32.016632,34.095634
+438,Bisa explain konsep OOP di Java nggak?,other,service_information,0.074621,-0.670693,0.745314,-0.755604,0.830225,3,17.233560,27.664399,21.413721,32.848233
+424,Harga emas hari ini naik gak sih?,other,complaint,0.059457,-0.426657,0.486114,-0.603236,0.662693,3,15.873016,16.553288,19.750520,22.453222
+397,"Woy, ada orang gak?",other,service_information,-0.002034,-0.377945,0.375911,-0.377945,0.375911,2,12.698413,10.884354,16.424116,16.839917
+473,Gimana cara jago main mobile legends?,other,service_information,0.143838,-0.190229,0.334067,-0.190229,0.334067,2,23.356009,8.843537,27.650728,14.553015
+304,Mohon ditindaklanjuti keluhan saya mengenai teknisi yang datang tidak sesuai jadwal.,complaint,technician_availability,0.162849,-0.164185,0.327034,-0.164185,0.327034,2,23.582766,8.390023,28.066528,13.929314
+172,Tlg jelasin alur servisnya dong min,service_information,other,-0.154695,-0.473965,0.319270,-0.475624,0.320930,3,5.442177,8.390023,7.484407,13.721414
+456,"Wkwkwk namanya Codeva lucu banget, kayak nama obat",other,complaint,-0.037387,-0.345648,0.308261,-0.345648,0.308261,2,10.204082,7.936508,13.721414,12.889813
+444,"Capek banget hari ini, pengen liburan",other,complaint,0.233369,-0.074217,0.307586,-0.074217,0.307586,2,28.117914,7.936508,32.848233,12.681913
+348,"Ongkosnya naik sendiri tanpa bilang-bilang, apaan nih",complaint,other,-0.217540,-0.391365,0.173825,-0.391365,0.173825,2,2.494331,3.854875,4.365904,7.900208
+450,"Aku lagi sedih nih, ada saran nggak?",other,technician_availability,-0.415255,-0.558507,0.143252,-0.558507,0.143252,2,0.226757,2.947846,0.415800,6.652807
+311,"Servis laptop saya lama banget, udah selesai belum sih?",complaint,service_status,0.402873,0.263958,0.138915,0.263958,0.138915,2,43.537415,2.494331,47.401247,6.029106
+191,"Kak, boleh minta info service apa aja yang available?",service_information,technician_availability,-0.460585,-0.595832,0.135247,-0.908975,0.448391,5,0.226757,2.494331,0.207900,5.821206
+451,Kmu bsa nyanyi ga? nyanyiin dong,other,service_information,-0.245423,-0.365626,0.120202,-0.365626,0.120202,2,1.587302,2.494331,3.118503,5.405405
+101,Mohon penjelasan mengenai metode pembayaran yang dapat digunakan.,service_information,other,-0.301034,-0.335441,0.034407,-0.335441,0.034407,2,0.907029,0.680272,1.871102,1.663202
+414,Brp kurs dolar hr ini?,other,service_information,-0.150737,-0.183563,0.032826,-0.183563,0.032826,2,5.442177,0.680272,7.692308,1.455301

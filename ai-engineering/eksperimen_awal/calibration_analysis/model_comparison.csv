@@ -1,0 +1,4 @@
+model,accuracy,macro_f1,accuracy_fold_mean,accuracy_fold_std,macro_f1_fold_mean,macro_f1_fold_std,brier_multiclass,log_loss,probabilities_are,ece_equal_mass_10bins,disagree_with_svm_raw_pred
+svm_raw,0.916840,0.915436,0.916881,0.030189,0.915418,0.032163,0.360273,0.761727,"softmax mentah (REFERENSI, bukan terkalibrasi)",,0
+sigmoid_ensemble,0.929314,0.928549,0.929360,0.019763,0.929052,0.020781,0.142993,0.320853,terkalibrasi sigmoid,0.145827,13
+sigmoid_single,0.933472,0.932846,0.933484,0.020251,0.933084,0.020822,0.115444,0.239854,terkalibrasi sigmoid,0.071725,17

@@ -60,10 +60,12 @@ def load_sop_markdown() -> str:
     return ""
 
 
-def find_knowledge_answer(user_message: str) -> str | None:
+def find_knowledge_answer(user_message: str, min_matches: int = 1) -> str | None:
+    """Pencocokan kata kunci (fallback paling lemah). `min_matches` dinaikkan oleh assistant.py saat model
+    intent kurang yakin, supaya satu kata umum (mis. "lama") tidak memicu jawaban yang tidak nyambung."""
     msg = user_message.lower()
     for entry in KNOWLEDGE_ENTRIES:
         match_count = sum(1 for kw in entry["keywords"] if kw in msg)
-        if match_count >= 1:
+        if match_count >= min_matches:
             return entry["answer"]
     return None
