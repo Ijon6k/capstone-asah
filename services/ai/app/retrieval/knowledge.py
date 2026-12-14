@@ -12,8 +12,8 @@ KNOWLEDGE_ENTRIES = [
     },
     {
         "topic": "LOKASI",
-        "keywords": ["alamat", "lokasi", "tempat", "cabang", "gerai", "outlet", "di mana", "stasiun"],
-        "answer": "Outlet utama kami berlokasi di Codeva Service Center, Gedung IT Hub Lantai 1, Jl. Telekomunikasi No. 1. Lokasinya sangat mudah dijangkau, sekitar 5 menit dari stasiun terdekat. Kami tunggu kedatangannya ya!",
+        "keywords": ["alamat", "lokasi", "tempat", "cabang", "gerai", "outlet", "di mana", "depok", "gunadarma", "kelapa dua"],
+        "answer": "Outlet utama kami berlokasi di Gerbang Samping Gunadarma Kampus E, Jl. Klp. Dua Raya, RT.8/RW.1, Tugu, Kec. Cimanggis, Kota Depok, Jawa Barat 16451. Kami tunggu kedatangannya ya!",
     },
     {
         "topic": "ESTIMASI_BIAYA",

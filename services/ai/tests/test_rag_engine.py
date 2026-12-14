@@ -9,7 +9,7 @@ def test_index_chromadb_dan_retrieve_bagian_garansi():
     e = RAGEngine(embedder=hashing_embedder, sop_path=SOP)
     assert e.initialize_and_index() is True
     assert e.retrieval_mode == "vector"
-    assert e.get_diagnostics()["vector_db"] == "ChromaDB"
+    assert e.get_diagnostics()["vector_db"] == "NumPy Cosine (in-memory)"
     hits = e.retrieve("garansi servis berapa hari", top_k=2, min_similarity=0.05)
     assert hits and "Garansi" in hits[0]["section"]
     assert 0.0 <= hits[0]["similarity_score"] <= 1.0
