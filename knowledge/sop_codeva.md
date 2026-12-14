@@ -9,7 +9,7 @@
 ### 1.1 Identitas Bisnis
 - **Nama Usaha**: Codeva ServiceHub
 - **Bidang Usaha**: Pusat reparasi, perawatan berkala, peningkatan performa (upgrade), dan pengadaan suku cadang laptop profesional.
-- **Lokasi Outlet Utama**: Gedung IT Hub Lantai 1, Jl. Telekomunikasi No. 1, Bandung, Jawa Barat (sekitar 5 menit dari stasiun terdekat).
+- **Lokasi Outlet Utama**: Gerbang Samping Gunadarma Kampus E, Jl. Klp. Dua Raya, RT.8/RW.1, Tugu, Kec. Cimanggis, Kota Depok, Jawa Barat 16451.
 - **Kanal Kontak Resmi**: Portal web resmi Codeva ServiceHub, live chat asisten virtual, dan WhatsApp Helpdesk.
 
 ### 1.2 Jam Operasional Layanan

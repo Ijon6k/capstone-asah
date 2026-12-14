@@ -168,33 +168,27 @@ class RAGEngine:
         start = time.time()
         try:
             col, dim = self._build_vector_collection()
-        except Exception as err:  # unduhan model gagal, chromadb error, dsb.
+        except Exception as err:  # unduhan model gagal, dsb.
             self.last_error = f"{type(err).__name__}: {err}"
-            print(f"[RAGEngine] Embedding/ChromaDB gagal ({self.last_error}). Tetap memakai pencarian leksikal TF-IDF.")
+            print(f"[RAGEngine] Embedding gagal ({self.last_error}). Tetap memakai pencarian leksikal TF-IDF.")
             return
         with self._lock:
             self._collection, self.vector_dim, self.retrieval_mode = col, dim, "vector"
         print(f"[RAGEngine] Indeks vektor aktif ({dim} dimensi), {round((time.time() - start) * 1000)} ms.")
 
     def _build_vector_collection(self):
-        import chromadb
-
-        client = chromadb.PersistentClient(path=settings.CHROMA_PATH) if settings.CHROMA_PATH \
-            else chromadb.EphemeralClient()
-        try:
-            client.delete_collection(self.COLLECTION)
-        except Exception:
-            pass
-        col = client.create_collection(self.COLLECTION, metadata={"hnsw:space": "cosine"})
         docs = [c["content"] for c in self.chunks]
-        embs = self.embedder(docs)
-        col.add(
-            ids=[c["chunk_id"] for c in self.chunks],
-            documents=docs,
-            embeddings=embs,  # embedding dihitung sendiri; Chroma tidak memakai embedding default-nya
-            metadatas=[{"section": c["section"], "char_count": c["char_count"]} for c in self.chunks],
-        )
-        return col, len(embs[0])
+        embs = np.asarray(self.embedder(docs), dtype=np.float32)
+        norms = np.linalg.norm(embs, axis=1, keepdims=True)
+        norm_embs = embs / np.where(norms == 0, 1.0, norms)
+        return norm_embs, int(embs.shape[1])
+
+    def _vector_similarities(self, query: str) -> np.ndarray:
+        q = np.asarray(self.embedder([query])[0], dtype=np.float32)
+        q_norm = np.linalg.norm(q)
+        if q_norm == 0:
+            return np.zeros(len(self.chunks), dtype=np.float32)
+        return self._collection @ (q / q_norm)
 
     def _index_lexical(self) -> None:
         from sklearn.feature_extraction.text import TfidfVectorizer
@@ -249,14 +243,12 @@ class RAGEngine:
             return []
 
     def _retrieve_vector(self, query: str, top_k: int, min_similarity: float) -> List[Dict[str, Any]]:
-        q = self.embedder([query])[0]
-        res = self._collection.query(query_embeddings=[q], n_results=min(top_k, len(self.chunks)))
-        by_id = {c["chunk_id"]: c for c in self.chunks}
+        sims = self._vector_similarities(query)
         out: List[Dict[str, Any]] = []
-        for cid, dist in zip(res["ids"][0], res["distances"][0]):
-            sim = 1.0 - float(dist)  # ruang cosine di Chroma: jarak = 1 - similarity
+        for idx in np.argsort(sims)[::-1][:top_k]:
+            sim = float(sims[idx])
             if sim >= min_similarity:
-                item = dict(by_id[cid])
+                item = dict(self.chunks[idx])
                 item["similarity_score"] = round(sim, 4)
                 out.append(item)
         return out
@@ -267,14 +259,8 @@ class RAGEngine:
         Gerbang relevansi tetap memakai skor VEKTOR (>= min_similarity): pertanyaan di luar konteks tidak
         mendapat hasil hanya karena kebetulan cocok secara leksikal. Fusi hanya mengubah URUTAN kandidat.
         """
-        q = self.embedder([query])[0]
-        res = self._collection.query(query_embeddings=[q], n_results=len(self.chunks))
-        idx_by_id = {c["chunk_id"]: i for i, c in enumerate(self.chunks)}
-        dense = {}
-        for cid, dist in zip(res["ids"][0], res["distances"][0]):
-            sim = 1.0 - float(dist)
-            if sim >= min_similarity:
-                dense[idx_by_id[cid]] = sim
+        sims = self._vector_similarities(query)
+        dense = {i: float(sim) for i, sim in enumerate(sims) if float(sim) >= min_similarity}
         if not dense:
             return []
         lex_all = (self._tfidf_matrix @ self._tfidf.transform([query.lower()]).T).toarray().ravel()
@@ -316,7 +302,7 @@ class RAGEngine:
             "status": "READY" if self.is_indexed else "UNINITIALIZED",
             "retrieval_mode": self.retrieval_mode,
             "hybrid": self.hybrid,
-            "vector_db": "ChromaDB" if self.retrieval_mode == "vector" else
+            "vector_db": "NumPy Cosine (in-memory)" if self.retrieval_mode == "vector" else
                          ("TF-IDF (fallback leksikal)" if self.retrieval_mode == "lexical" else None),
             "model_name": self.model_name,
             "vector_dimension": self.vector_dim,
