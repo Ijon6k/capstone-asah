@@ -1,0 +1,271 @@
+{
+  "run_at": "2026-11-28T12:56:22",
+  "python": "3.12.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "data_file": "intent_v1.csv",
+  "data_sha256": "4846a212870ad494d60720c622aa7c7ca9fdc83b059b9988efda60d97f0579e8",
+  "n_rows": 481,
+  "class_counts": {
+    "technician_availability": 100,
+    "service_information": 98,
+    "complaint": 97,
+    "service_status": 96,
+    "other": 90
+  },
+  "cv": {
+    "splitter": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "labels_order": [
+    "service_status",
+    "service_information",
+    "technician_availability",
+    "complaint",
+    "other"
+  ],
+  "script_sha256": {
+    "run_cv.py": "d1185be3061c46ee91018b4d60dc6b5691eabfb320543d6b03baf05368778b76",
+    "pipelines.py": "acdf44441c328e1db21e013ed1754427442215b8e190f3c06e288760651d7247",
+    "preprocessing.py": "ef237e1b66c88e2a1e2a5ad041f675fe303440a739947a6385db88d74ee53aba"
+  },
+  "configs": [
+    {
+      "config": "lr_word_A",
+      "keep_question_mark": false,
+      "tfidf": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w+\\b"
+      },
+      "classifier": "LogisticRegression",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 1000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "config": "lr_word_B",
+      "keep_question_mark": true,
+      "tfidf": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w+\\b"
+      },
+      "classifier": "LogisticRegression",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 1000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "config": "lr_char_A",
+      "keep_question_mark": false,
+      "tfidf": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          2,
+          5
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w\\w+\\b"
+      },
+      "classifier": "LogisticRegression",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 1000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "config": "lr_char_B",
+      "keep_question_mark": true,
+      "tfidf": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          2,
+          5
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w\\w+\\b"
+      },
+      "classifier": "LogisticRegression",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 1000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "config": "svm_word_A",
+      "keep_question_mark": false,
+      "tfidf": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w+\\b"
+      },
+      "classifier": "LinearSVC",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 1000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    {
+      "config": "svm_word_B",
+      "keep_question_mark": true,
+      "tfidf": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w+\\b"
+      },
+      "classifier": "LinearSVC",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 1000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    {
+      "config": "svm_char_A",
+      "keep_question_mark": false,
+      "tfidf": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          2,
+          5
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w\\w+\\b"
+      },
+      "classifier": "LinearSVC",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 1000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    {
+      "config": "svm_char_B",
+      "keep_question_mark": true,
+      "tfidf": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          2,
+          5
+        ],
+        "sublinear_tf": true,
+        "token_pattern": "(?u)\\b\\w\\w+\\b"
+      },
+      "classifier": "LinearSVC",
+      "classifier_params": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 1000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    }
+  ],
+  "other_warnings": {}
+}

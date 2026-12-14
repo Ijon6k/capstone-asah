@@ -1,0 +1,38 @@
+{
+  "run_at": "2026-11-30T12:46:14",
+  "python": "3.12.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "train_file": "intent_v1.csv",
+  "train_sha256": "4846a212870ad494d60720c622aa7c7ca9fdc83b059b9988efda60d97f0579e8",
+  "n_rows": 481,
+  "config": "svm_char_A",
+  "cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "oof_accuracy": 0.9168399168399168,
+  "argmax_vs_predict_mismatch": 0,
+  "consistency_with_previous_cv": {
+    "checked": true,
+    "n_configs_in_cv_file": 8,
+    "text_mismatch_vs_train": 0,
+    "fold_mismatch_vs_previous_cv": 0,
+    "pred_mismatch_vs_previous_cv": 0,
+    "n_always_wrong": 18
+  },
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 0
+  },
+  "uses_test_data": false,
+  "note": "Analisis eksplorasi. Tidak ada ambang atau teks fallback yang ditetapkan.",
+  "script_sha256": {
+    "analyze_scores.py": "b5aa187c0948825c8dff9759951d965a7075a2da1f176b71356b2c21f92a8252",
+    "pipelines.py": "acdf44441c328e1db21e013ed1754427442215b8e190f3c06e288760651d7247",
+    "preprocessing.py": "ef237e1b66c88e2a1e2a5ad041f675fe303440a739947a6385db88d74ee53aba"
+  }
+}

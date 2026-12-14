@@ -1,0 +1,5 @@
+classifier,features,macro_f1_A_mean,macro_f1_B_mean,delta_B_minus_A_mean,delta_std,folds_B_better,folds_tie,delta_fold1,delta_fold2,delta_fold3,delta_fold4,delta_fold5,B_macro_f1_without_qmark_mean,B_drop_without_qmark,A_unchanged_without_qmark
+lr,word,0.882318,0.883379,0.001061,0.015933,3,0,0.010183,-0.009524,-0.021801,0.014147,0.012301,0.866922,-0.016457,True
+lr,char,0.895069,0.905589,0.010520,0.018784,4,0,0.012220,-0.019892,0.019714,0.030492,0.010068,0.897226,-0.008363,True
+svm,word,0.898223,0.910173,0.011950,0.009883,4,0,0.021703,0.010800,-0.002936,0.020233,0.009950,0.895021,-0.015151,True
+svm,char,0.915418,0.919699,0.004282,0.017234,2,1,-0.010333,-0.010647,0.000000,0.030169,0.012220,0.913314,-0.006386,True

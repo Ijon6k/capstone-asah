@@ -1,0 +1,6 @@
+predicted_class,n,accuracy,n_wrong,median_margin,median_top_score
+service_status,99,0.929293,7,1.295349,0.595323
+service_information,96,0.885417,11,0.805720,0.257806
+technician_availability,106,0.933962,7,1.471475,0.743322
+complaint,97,0.917526,8,0.869005,0.342069
+other,83,0.915663,7,0.742982,0.221159

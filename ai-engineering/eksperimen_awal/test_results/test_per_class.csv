@@ -1,0 +1,6 @@
+class,precision,recall,f1,support
+service_status,1.000000,0.800000,0.888889,5
+service_information,1.000000,1.000000,1.000000,5
+technician_availability,0.833333,1.000000,0.909091,5
+complaint,1.000000,1.000000,1.000000,5
+other,1.000000,1.000000,1.000000,5
