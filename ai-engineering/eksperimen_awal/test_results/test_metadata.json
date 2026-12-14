@@ -1,0 +1,68 @@
+{
+  "run_at": "2026-11-28T13:15:04",
+  "python": "3.12.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "final_config": {
+    "name": "svm_char_A",
+    "classifier": "svm",
+    "features": "char",
+    "keep_question_mark": false,
+    "random_state": 42,
+    "classifier_params": {
+      "C": 1.0,
+      "class_weight": null,
+      "dual": "auto",
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "loss": "squared_hinge",
+      "max_iter": 1000,
+      "multi_class": "ovr",
+      "penalty": "l2",
+      "random_state": 42,
+      "tol": 0.0001,
+      "verbose": 0
+    },
+    "tfidf_params": {
+      "analyzer": "char_wb",
+      "ngram_range": [
+        2,
+        5
+      ],
+      "sublinear_tf": true
+    }
+  },
+  "train_file": "intent_v1.csv",
+  "train_sha256": "4846a212870ad494d60720c622aa7c7ca9fdc83b059b9988efda60d97f0579e8",
+  "train_rows_used_for_fit": 481,
+  "train_hash_matches_cv_run": true,
+  "test_file": "intent_test.csv",
+  "test_sha256": "2eb3cf382d772224b3a1f3a67bd55867d65b5989e185932bd89990ef3d703865",
+  "test_rows": 25,
+  "test_class_counts": {
+    "service_status": 5,
+    "service_information": 5,
+    "technician_availability": 5,
+    "complaint": 5,
+    "other": 5
+  },
+  "overlap_test_in_train": {
+    "raw_exact": 0,
+    "after_preprocessing": 0
+  },
+  "convergence_warnings": 0,
+  "other_warnings": [],
+  "bootstrap": {
+    "type": "stratified (5 per kelas)",
+    "n_boot": 2000,
+    "seed": 0
+  },
+  "script_sha256": {
+    "evaluate_test.py": "56cf1bf5e4dcae09fce0fa09ec16d0781902a37ef5be4f2cadb62ef21d6a5d4b",
+    "pipelines.py": "acdf44441c328e1db21e013ed1754427442215b8e190f3c06e288760651d7247",
+    "preprocessing.py": "ef237e1b66c88e2a1e2a5ad041f675fe303440a739947a6385db88d74ee53aba"
+  },
+  "model_saved": false
+}

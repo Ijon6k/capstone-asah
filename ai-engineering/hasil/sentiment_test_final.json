@@ -1,0 +1,51 @@
+{
+  "n_test": 40,
+  "accuracy": 0.925,
+  "macro_f1": 0.9245757385292269,
+  "per_class": {
+    "negatif": {
+      "precision": 0.8695652173913043,
+      "recall": 1.0,
+      "f1-score": 0.9302325581395349,
+      "support": 20.0
+    },
+    "positif": {
+      "precision": 1.0,
+      "recall": 0.85,
+      "f1-score": 0.918918918918919,
+      "support": 20.0
+    }
+  },
+  "confusion_matrix_labels": [
+    "negatif",
+    "positif"
+  ],
+  "confusion_matrix": [
+    [
+      20,
+      0
+    ],
+    [
+      3,
+      17
+    ]
+  ],
+  "salah_prediksi": [
+    {
+      "text": "Harga masuk akal dan tidak ada biaya yang ditutup-tutupi",
+      "true": "positif",
+      "pred": "negatif"
+    },
+    {
+      "text": "Suhu laptop turun jauh setelah repasta, benar-benar terasa bedanya",
+      "true": "positif",
+      "pred": "negatif"
+    },
+    {
+      "text": "Tidak mengecewakan, pengerjaannya sesuai janji",
+      "true": "positif",
+      "pred": "negatif"
+    }
+  ],
+  "catatan": "Data sintetis tulisan tangan; n test=40. Indikatif, bukan bukti performa pada ulasan nyata."
+}

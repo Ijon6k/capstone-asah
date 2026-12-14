@@ -1,0 +1,19 @@
+csv_row,text,true,pred_svm_raw,pred_sigmoid_ensemble,pred_sigmoid_single,margin_svm_raw,p_max_ensemble,p_max_single
+352,"Lama amat sih, udah selesai belum laptop gue? Capek nunggu",complaint,service_status,service_status,service_status,1.006155,0.867816,0.913887
+158,"Laptop gue udah 6 tahun, masih diterima servis gak?",service_information,service_status,service_status,service_status,0.825104,0.789011,0.911695
+192,Bisa request teknisi datang ke rumah buat repair laptop nggak?,service_information,technician_availability,technician_availability,technician_availability,0.767984,0.824826,0.892364
+438,Bisa explain konsep OOP di Java nggak?,other,service_information,service_information,service_information,0.745314,0.800904,0.915215
+424,Harga emas hari ini naik gak sih?,other,complaint,complaint,complaint,0.486114,0.655978,0.826721
+397,"Woy, ada orang gak?",other,service_information,service_information,service_information,0.375911,0.543987,0.611734
+473,Gimana cara jago main mobile legends?,other,service_information,service_information,service_information,0.334067,0.516347,0.537113
+304,Mohon ditindaklanjuti keluhan saya mengenai teknisi yang datang tidak sesuai jadwal.,complaint,technician_availability,technician_availability,technician_availability,0.327034,0.578988,0.574563
+172,Tlg jelasin alur servisnya dong min,service_information,other,other,other,0.319270,0.551215,0.758743
+456,"Wkwkwk namanya Codeva lucu banget, kayak nama obat",other,complaint,complaint,complaint,0.308261,0.529511,0.540318
+444,"Capek banget hari ini, pengen liburan",other,complaint,complaint,complaint,0.307586,0.519325,0.521268
+348,"Ongkosnya naik sendiri tanpa bilang-bilang, apaan nih",complaint,other,other,other,0.173825,0.557510,0.697798
+450,"Aku lagi sedih nih, ada saran nggak?",other,technician_availability,other,other,0.143252,0.283229,0.338549
+311,"Servis laptop saya lama banget, udah selesai belum sih?",complaint,service_status,service_status,service_status,0.138915,0.536266,0.509345
+191,"Kak, boleh minta info service apa aja yang available?",service_information,technician_availability,technician_availability,other,0.135247,0.302820,0.373813
+451,Kmu bsa nyanyi ga? nyanyiin dong,other,service_information,service_information,other,0.120202,0.454954,0.494429
+101,Mohon penjelasan mengenai metode pembayaran yang dapat digunakan.,service_information,other,other,other,0.034407,0.476122,0.537365
+414,Brp kurs dolar hr ini?,other,service_information,other,other,0.032826,0.508415,0.590793

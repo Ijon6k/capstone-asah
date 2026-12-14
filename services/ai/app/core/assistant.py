@@ -1,6 +1,9 @@
+import asyncio
+import contextvars
 import datetime
 import json
 import re
+import time
 from typing import Any, Dict, List, Optional
 import httpx
 
@@ -8,6 +11,7 @@ from ..config import settings
 from ..retrieval.knowledge import find_knowledge_answer, load_sop_markdown
 from ..retrieval.rag_engine import rag_engine
 from .models_manager import model_manager
+from .prompts import build_system_prompt
 
 
 def get_jakarta_date_offset(days_ahead: int = 0) -> str:
@@ -71,50 +75,56 @@ def format_reply_for_channel(reply: str, channel: str = "WEBCHAT") -> str:
     return cleaned
 
 
+_LLM_FAILURE: contextvars.ContextVar = contextvars.ContextVar("llm_failure", default=None)
+
+_LLM_NOTES = {
+    "timeout": "Asisten AI sedang lambat merespons, jadi jawaban ini aku ambil langsung dari panduan resmi Codeva.",
+    "quota": "Kuota layanan AI sedang habis, jadi jawaban ini aku ambil langsung dari panduan resmi Codeva.",
+    "error": "Layanan AI sedang mengalami gangguan, jadi jawaban ini aku ambil langsung dari panduan resmi Codeva.",
+}
+
+
+def llm_failure_note(channel: str = "WEBCHAT") -> str:
+    """Pesan jelas untuk pengguna bila LLM gagal/lambat/kena kuota. Kosong jika LLM tidak bermasalah."""
+    reason = _LLM_FAILURE.get()
+    if not reason:
+        return ""
+    text = _LLM_NOTES.get(reason, _LLM_NOTES["error"])
+    return f"\n\n_{text}_" if str(channel or "").upper() == "WHATSAPP" else f"\n\n*{text}*"
+
+
+def _is_quota_error(status: int, body: str) -> bool:
+    b = (body or "").lower()
+    return status == 429 or "quota" in b or "rate limit" in b or "resource_exhausted" in b
+
+
 async def try_llm_call(
     session_id: str,
     message: str,
     classified_intent: Optional[str] = None,
     channel: str = "WEBCHAT",
 ) -> Optional[Dict[str, Any]]:
-    """Mencoba memanggil OpenAI-compatible LLM API atau Google Gemini."""
+    """Memanggil LLM (OpenAI-compatible atau Gemini) dengan prompt terstruktur + konteks RAG.
+
+    Mengembalikan None bila LLM tidak dikonfigurasi atau gagal. Penyebab kegagalan (timeout / kuota / error)
+    dicatat di ContextVar agar pemanggil dapat memberi pesan yang jelas ke pelanggan (llm_failure_note)."""
+    _LLM_FAILURE.set(None)
     api_key = settings.LLM_API_KEY or settings.OPENAI_API_KEY
     base_url = settings.LLM_BASE_URL
     resolved_intent = classified_intent or "LLM_GENERATED"
     is_whatsapp = str(channel or "WEBCHAT").upper() == "WHATSAPP"
 
-    if is_whatsapp:
-        channel_rule = (
-            "Kamu sedang membalas langsung di chat WhatsApp. Jawab murni berbasis percakapan teks, "
-            "gunakan format tebal satu bintang (*teks*) bukan **teks**, dan JANGAN sertakan link relatif seperti [Kalender](/calendar) atau (/faq). "
-            "Arahkan pelanggan cukup membalas chat WA ini (tanya jadwal hari apa, kirim nomor tiket TKT-.../BKG-.../SRV-..., atau ketik '0' untuk bicara dengan admin)."
-        )
-    else:
-        channel_rule = "Sertakan tautan [Kalender Ketersediaan](/calendar) atau [Halaman FAQ](/faq) jika relevan."
-
-    system_instruction = (
-        "Kamu adalah asisten resmi Codeva ServiceHub, pusat servis laptop profesional. "
-        "Jawab dengan sopan, ramah, berbasis fakta, ringkas, dan gunakan Bahasa Indonesia yang baik. "
-        "Gunakan tool yang tersedia untuk mencari ketersediaan teknisi atau mengecek status servis. "
-        "Jangan pernah mengarang ketersediaan atau nomor booking palsu. "
-        f"{channel_rule}"
-    )
-
-    # RAG Vector Retrieval: Mengambil potongan SOP paling relevan dengan Cosine Similarity
-    retrieved_chunks = rag_engine.retrieve(message, top_k=3, min_similarity=0.20)
+    retrieved_chunks = rag_engine.retrieve(message, top_k=settings.RAG_TOP_K, min_similarity=settings.RAG_MIN_SIMILARITY)
     if retrieved_chunks:
-        rag_context = "\n\n".join([
-            f"--- [RAG Chunk {i+1}: {c['section']} (Relevansi: {c['similarity_score']})] ---\n{c['content']}"
-            for i, c in enumerate(retrieved_chunks)
-        ])
-        system_instruction += (
-            f"\n\nBerikut adalah potongan Dokumen SOP Resmi yang relevan dengan pertanyaan pelanggan (hasil RAG Dense Embedding Search):\n{rag_context}\n"
-            "Utamakan data biaya, alur, dan kebijakan garansi di atas saat menyusun jawaban."
+        rag_context = "\n\n".join(
+            f"--- [{c['section']} | relevansi {c['similarity_score']}] ---\n{c['content']}" for c in retrieved_chunks
         )
     else:
         sop_doc = load_sop_markdown()
-        if sop_doc:
-            system_instruction += f"\n\nRingkasan SOP Toko:\n{sop_doc[:1200]}"
+        rag_context = f"(Ringkasan SOP)\n{sop_doc[:1200]}" if sop_doc else ""
+    system_instruction = build_system_prompt(rag_context, is_whatsapp=is_whatsapp, intent_hint=classified_intent or "")
+
+    deadline = time.monotonic() + settings.LLM_TOTAL_TIMEOUT_SECONDS
 
     if api_key and base_url:
         payload = {
@@ -125,9 +135,11 @@ async def try_llm_call(
             ],
             "temperature": 0.2,
             "max_tokens": 1200,
-            "reasoning": {"effort": "none"},
             "stream": False,
         }
+        # Field "reasoning" bukan bagian API OpenAI standar; Gemini menolaknya (400), jadi hanya dikirim ke provider lain.
+        if "googleapis.com" not in str(base_url):
+            payload["reasoning"] = {"effort": "none"}
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
@@ -146,30 +158,40 @@ async def try_llm_call(
             )
 
         for candidate_url in candidates:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            budget = min(settings.LLM_TIMEOUT_SECONDS, remaining)
             endpoint = f"{candidate_url}/chat/completions"
             try:
-                async with httpx.AsyncClient(timeout=25.0) as client:
-                    resp = await client.post(endpoint, json=payload, headers=headers)
+                async with httpx.AsyncClient(timeout=budget) as client:
+                    resp = await asyncio.wait_for(client.post(endpoint, json=payload, headers=headers), budget)
                     if resp.status_code == 200:
                         data = resp.json()
                         choices = data.get("choices", [])
                         if choices:
-                            message_data = choices[0].get("message", {})
-                            reply_text = (message_data.get("content") or "").strip()
+                            reply_text = ((choices[0].get("message") or {}).get("content") or "").strip()
                             if reply_text:
-                                return {
-                                    "reply": reply_text,
-                                    "intent": resolved_intent,
-                                    "handoffTriggered": False,
-                                }
+                                return {"reply": reply_text, "intent": resolved_intent, "handoffTriggered": False}
+                        _LLM_FAILURE.set("error")
                     else:
-                        print(f"[LLM API Error] {endpoint} Status {resp.status_code}: {resp.text}")
+                        print(f"[LLM API Error] {endpoint} Status {resp.status_code}: {resp.text[:200]}")
+                        _LLM_FAILURE.set("quota" if _is_quota_error(resp.status_code, resp.text) else "error")
+                        if _LLM_FAILURE.get() == "quota":
+                            break  # kuota habis: kandidat URL lain tidak akan membantu
+            except (httpx.TimeoutException, asyncio.TimeoutError) as err:
+                print(f"[LLM Timeout] {endpoint}: {err}")
+                _LLM_FAILURE.set("timeout")
             except Exception as err:
                 print(f"[LLM Call Attempt Failed] {endpoint}: {err}")
+                _LLM_FAILURE.set("error")
 
     # Fallback jika GEMINI_API_KEY Google langsung tersedia
-    if settings.GEMINI_API_KEY:
-        gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={settings.GEMINI_API_KEY}"
+    gemini_budget = min(settings.LLM_TIMEOUT_SECONDS, 10.0, deadline - time.monotonic())
+    if settings.GEMINI_API_KEY and gemini_budget > 0:
+        gemini_url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+        )
         gemini_payload = {
             "contents": [
                 {
@@ -177,28 +199,30 @@ async def try_llm_call(
                     "parts": [{"text": f"Konteks sistem: {system_instruction}\n\nPesan pelanggan: {message}"}],
                 }
             ],
-            "generationConfig": {
-                "temperature": 0.2,
-                "maxOutputTokens": 400,
-            },
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 400},
         }
         try:
-            async with httpx.AsyncClient(timeout=6.0) as client:
-                resp = await client.post(gemini_url, json=gemini_payload)
+            async with httpx.AsyncClient(timeout=gemini_budget) as client:
+                resp = await asyncio.wait_for(
+                    client.post(gemini_url, json=gemini_payload, headers={"x-goog-api-key": settings.GEMINI_API_KEY}),
+                    gemini_budget,
+                )
                 if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
+                    candidates_g = resp.json().get("candidates", [])
+                    if candidates_g:
+                        parts = candidates_g[0].get("content", {}).get("parts", [])
                         reply_text = "".join(p.get("text", "") for p in parts if "text" in p).strip()
                         if reply_text:
-                            return {
-                                "reply": reply_text,
-                                "intent": resolved_intent,
-                                "handoffTriggered": False,
-                            }
+                            return {"reply": reply_text, "intent": resolved_intent, "handoffTriggered": False}
+                    _LLM_FAILURE.set("error")
+                else:
+                    _LLM_FAILURE.set("quota" if _is_quota_error(resp.status_code, resp.text) else "error")
+        except (httpx.TimeoutException, asyncio.TimeoutError) as err:
+            print(f"[Gemini Timeout] {err}")
+            _LLM_FAILURE.set("timeout")
         except Exception as err:
-            print(f"[Gemini Fallback Exception] {err}")
+            print(f"[Gemini Fallback Exception] {type(err).__name__}")
+            _LLM_FAILURE.set("error")
 
     return None
 
@@ -291,12 +315,41 @@ def is_explicit_handoff_request(lower_msg: str) -> bool:
     return bool(_EXPLICIT_HANDOFF_PATTERN.search(normalized))
 
 
+# Kata-kata yang boleh muncul di pesan "basa-basi" (sapaan / terima kasih tanpa pertanyaan),
+# mis. "halo min mau tanya", "selamat malam kak", "oke makasih ya". Kalau ada kata lain, pesan diteruskan ke model.
+_GREETING_WORDS = {
+    "halo", "hallo", "helo", "hai", "hi", "hello", "hey", "p", "ping", "tes", "test", "permisi", "assalamualaikum",
+    "assalamu'alaikum", "selamat", "pagi", "siang", "sore", "malam", "lagi", "bot", "codeva",
+}
+_THANKS_WORDS = {"makasih", "terima", "kasih", "terimakasih", "thanks", "thank", "you", "tq", "thx", "ok", "oke",
+                 "okay", "okee", "sip", "siap", "baik", "noted", "mantap", "mantab"}
+_FILLER_WORDS = {"min", "kak", "ka", "kk", "bang", "mas", "mbak", "gan", "admin", "ya", "yaa", "yah", "dong", "nih",
+                 "deh", "sih", "aja", "banyak", "bgt", "banget", "mau", "mo", "pengen", "ingin", "tanya", "nanya",
+                 "bertanya", "nanya2", "tanya2", "boleh", "bisa", "saya", "aku", "gue", "gw", "dulu", "sebentar",
+                 "bentar", "sedikit", "dikit", "info", "infonya", "ada", "yang", "mau", "kok", "ah", "eh", "hehe",
+                 "wkwk", "udah", "sudah", "itu", "aja", "kalo", "kalau"}
+
+
+def _small_talk_kind(normalized: str) -> Optional[str]:
+    words = re.findall(r"[a-z0-9']+", normalized)
+    if not words or len(words) > 8:
+        return None
+    if any(w not in _GREETING_WORDS | _THANKS_WORDS | _FILLER_WORDS for w in words):
+        return None
+    if any(w in _THANKS_WORDS for w in words):
+        return "thanks"
+    if any(w in _GREETING_WORDS for w in words):
+        return "greeting"
+    return None
+
+
 def match_greeting_or_thanks(lower_msg: str, channel: str = "WEBCHAT") -> Optional[Dict[str, Any]]:
     """Menangani sapaan singkat dan ucapan terima kasih secara ramah tanpa nyasar ke handover/komplain."""
     normalized = _normalize_short_phrase(lower_msg)
     is_wa = str(channel or "WEBCHAT").upper() == "WHATSAPP"
+    kind = _small_talk_kind(normalized)
 
-    if normalized in _GREETING_TOKENS:
+    if normalized in _GREETING_TOKENS or kind == "greeting":
         if is_wa:
             reply = (
                 "Halo! Selamat datang di *Codeva ServiceHub* 👋\n\n"
@@ -321,7 +374,7 @@ def match_greeting_or_thanks(lower_msg: str, channel: str = "WEBCHAT") -> Option
             "handoffTriggered": False,
         }
 
-    if normalized in _ACK_THANKS_TOKENS:
+    if normalized in _ACK_THANKS_TOKENS or kind == "thanks":
         return {
             "reply": (
                 "Sama-sama! Jika masih ada pertanyaan seputar servis laptop, cek jadwal teknisi, "
@@ -334,25 +387,373 @@ def match_greeting_or_thanks(lower_msg: str, channel: str = "WEBCHAT") -> Option
     return None
 
 
+def _maybe_forecast_reply(lower_msg: str) -> Optional[Dict[str, Any]]:
+    """Balasan untuk pertanyaan jam ramai/durasi (aturan kata kunci FS, isi statis dari SOP)."""
+    forecasting_triggers = [
+        "forecast", "prediksi", "ramalan", "waktu terbaik", "paling sepi", "kapan sepi",
+        "kapan harus ganti thermal paste", "kapan harus repasta", "siklus perawatan",
+        "rekomendasi perawatan", "beban antrean", "estimasi pengerjaan", "durasi servis",
+        "ramai jam berapa", "kapan toko sepi", "kapan waktu yang tepat"
+    ]
+    if any(k in lower_msg for k in forecasting_triggers):
+        # Hanya fakta dari knowledge/sop_codeva.md. Belum ada data kepadatan antrean, jadi tidak ada angka ramai/sepi.
+        forecast_reply = (
+            "Aku belum punya data jam ramai atau sepi, jadi belum bisa memprediksi antrean.\n\n"
+            "Info dari panduan Codeva:\n"
+            "• Buka **Senin–Sabtu 10.00–22.00 WIB**, Minggu tutup.\n"
+            "• Deep Cleaning + ganti thermal paste: sekitar **45–60 menit**.\n"
+            "• Instal ulang OS: sekitar **60–90 menit**.\n"
+            "• Kalau perlu menunggu suku cadang: sekitar **1–3 hari kerja**.\n\n"
+            "Supaya jam penanganan pasti, booking di [Kalender Ketersediaan](/calendar), "
+            "atau ketik '0' untuk konsultasi dengan admin."
+        )
+        return {
+            "reply": forecast_reply,
+            "intent": "CONSUMER_FORECAST",
+            "handoffTriggered": False,
+        }
+    return None
+
+
+AVAILABILITY_TRIGGERS = [
+    "jadwal", "booking", "reservasi", "kosong", "tersedia", "ketersediaan",
+    "teknisi", "kapan bisa datang", "bisa servis", "bisa datang", "jam buka",
+    "hari ini bisa", "besok bisa", "lusa", "antre", "antrian"
+]
+
+
+async def _availability_reply(lower_msg: str) -> Dict[str, Any]:
+    """Cek ketersediaan teknisi dari database (logika FS, dipanggil saat intent = technician_availability)."""
+    # Tentukan target tanggal
+    target_date = get_jakarta_date_offset(1) # Default besok
+    date_label = "besok"
+
+    day_map = {
+        "senin": 1,
+        "selasa": 2,
+        "rabu": 3,
+        "kamis": 4,
+        "jumat": 5,
+        "sabtu": 6,
+        "minggu": 0,
+    }
+
+    if "hari ini" in lower_msg:
+        target_date = get_jakarta_date_offset(0)
+        date_label = "hari ini"
+    elif "lusa" in lower_msg:
+        target_date = get_jakarta_date_offset(2)
+        date_label = "lusa"
+    elif "besok" in lower_msg:
+        target_date = get_jakarta_date_offset(1)
+        date_label = "besok"
+    else:
+        found_day = False
+        now_wib = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+        current_dow = (now_wib.weekday() + 1) % 7  # 0=Minggu, 1=Senin, ..., 6=Sabtu
+        for day_name, target_dow in day_map.items():
+            if day_name in lower_msg:
+                offset = (target_dow - current_dow) % 7
+                if offset == 0:
+                    offset = 7  # Hari yang sama di minggu depan jika tidak sebut hari ini
+                target_date = get_jakarta_date_offset(offset)
+                date_label = f"hari {day_name.capitalize()}"
+                found_day = True
+                break
+        if not found_day:
+            target_date = get_jakarta_date_offset(1)
+            date_label = "besok"
+
+    avail_data = await call_internal_availability(target_date)
+    if avail_data:
+        if avail_data.get("isClosed"):
+            return {
+                "reply": (
+                    f"Untuk tanggal **{target_date}** ({date_label}), outlet servis kami sedang libur atau tidak ada jadwal teknisi bertugas.\n\n"
+                    f"Silakan periksa tanggal aktif lainnya langsung di [Kalender Ketersediaan](/calendar) untuk memilih jadwal yang cocok ya!"
+                ),
+                "intent": "AVAILABILITY",
+                "handoffTriggered": False,
+            }
+
+        slots = avail_data.get("slots", [])
+        active_techs = avail_data.get("totalActiveTechnicians", 0)
+        scheduled_blocks = avail_data.get("scheduledBlocks", [])
+        op_hours = avail_data.get("operatingHours") or {}
+        open_time = op_hours.get("openTime") or "10:00"
+        close_time = op_hours.get("closeTime") or "22:00"
+
+        if scheduled_blocks:
+            busy_lines = "\n".join(
+                f"• **{b.get('startTime')} – {b.get('endTime')} WIB** ({b.get('technicianName', 'Teknisi')})"
+                for b in scheduled_blocks[:8]
+            )
+            return {
+                "reply": (
+                    f"Untuk {date_label} (**{target_date}**), outlet buka **{open_time} – {close_time} WIB** dengan **{active_techs} teknisi bertugas**.\n\n"
+                    f"Jadwal yang sudah terisi:\n{busy_lines}\n\n"
+                    f"Di luar jam tersebut (atau teknisi lain yang masih kosong), kamu bebas datang atau langsung booking di [Jadwal & Booking Servis](/calendar)."
+                ),
+                "intent": "AVAILABILITY",
+                "handoffTriggered": False,
+            }
+        elif len(slots) > 0:
+            return {
+                "reply": (
+                    f"Kabar baik! Untuk {date_label} (**{target_date}**), **belum ada jadwal terisi** (jam **{open_time} – {close_time} WIB** masih kosong semua dengan **{active_techs} teknisi bertugas**).\n\n"
+                    f"Kamu bisa bebas memilih jam kedatangan dan booking langsung di [Jadwal & Booking Servis](/calendar)."
+                ),
+                "intent": "AVAILABILITY",
+                "handoffTriggered": False,
+            }
+        else:
+            return {
+                "reply": (
+                    f"Untuk tanggal {target_date} ({date_label}), seluruh slot teknisi kami sudah terisi penuh.\n\n"
+                    f"Kamu tetap bisa memilih hari lain atau mencari jadwal alternatif di [Kalender Ketersediaan](/calendar)."
+                ),
+                "intent": "AVAILABILITY",
+                "handoffTriggered": False,
+            }
+    else:
+        return {
+            "reply": (
+                "Kamu bisa mengecek jadwal teknisi yang masih tersedia dan langsung melakukan reservasi melalui "
+                "halaman resmi [Kalender Ketersediaan](/calendar). Di sana kamu dapat melihat kapasitas jam kerja dan memilih slot yang kamu inginkan."
+            ),
+            "intent": "AVAILABILITY",
+            "handoffTriggered": False,
+        }
+
+
+# Pemetaan label model AE -> nama intent lama yang dikembalikan ke backend (kompatibel dengan FS).
+ML_TO_LEGACY_INTENT = {
+    "service_status": "TRACKING",
+    "technician_availability": "AVAILABILITY",
+    "service_information": "FAQ_ANSWER",
+    "complaint": "COMPLAINT",
+    "other": "OUT_OF_SCOPE",
+}
+
+OUT_OF_SCOPE_REPLY_WEB = (
+    "Maaf ya, untuk hal di luar urusan servis laptop aku belum bisa bantu 🙏\n\n"
+    "Yang bisa aku bantu di Codeva ServiceHub:\n"
+    "1. Cek jadwal & ketersediaan teknisi di [Kalender Ketersediaan](/calendar)\n"
+    "2. Lacak status servis (kirim nomor `TKT-...`, `BKG-...`, atau `SRV-...`)\n"
+    "3. Info tarif, garansi, dan SOP di [Halaman FAQ](/faq)\n\n"
+    "Atau ketik **'0'** untuk bicara langsung dengan admin."
+)
+OUT_OF_SCOPE_REPLY_WA = (
+    "Maaf ya, untuk hal di luar urusan servis laptop aku belum bisa bantu 🙏\n\n"
+    "Yang bisa aku bantu:\n"
+    "1. Cek jadwal & ketersediaan teknisi\n"
+    "2. Lacak status servis (kirim nomor `TKT-...`, `BKG-...`, atau `SRV-...`)\n"
+    "3. Info tarif, garansi, dan SOP\n\n"
+    "Ketik *0* untuk bicara langsung dengan admin."
+)
+
+
+def _invalid_input_reply(message: str) -> Optional[Dict[str, Any]]:
+    """Validasi input: pesan kosong atau terlalu panjang ditolak dengan pesan yang jelas (tanpa error)."""
+    if not message or not message.strip():
+        return {
+            "reply": "Pesanmu kosong nih. Tulis dulu pertanyaanmu ya, misalnya soal tarif, garansi, jadwal teknisi, atau status servis.",
+            "intent": "INVALID_INPUT",
+            "handoffTriggered": False,
+        }
+    if len(message) > settings.MAX_MESSAGE_CHARS:
+        return {
+            "reply": (
+                f"Pesanmu terlalu panjang (maksimal {settings.MAX_MESSAGE_CHARS} karakter). "
+                "Boleh diringkas atau dipecah jadi beberapa pesan ya."
+            ),
+            "intent": "INVALID_INPUT",
+            "handoffTriggered": False,
+        }
+    return None
+
+
+def _decide_route(ml: Dict[str, Any]) -> str:
+    """Tentukan alur dari hasil model intent. Label asing atau confidence di bawah ambang = low_confidence."""
+    if not ml.get("success"):
+        return "model_unavailable"
+    label = ml.get("intent")
+    if label not in ML_TO_LEGACY_INTENT:
+        return "low_confidence"
+    if float(ml.get("confidence", 0.0)) < settings.INTENT_CONFIDENCE_THRESHOLD:
+        return "low_confidence"
+    return str(label)
+
+
+def _with_meta(result: Dict[str, Any], ml: Dict[str, Any], route: str, **extra: Any) -> Dict[str, Any]:
+    """Tambahkan metadata inferensi (dipakai untuk transparansi/riwayat; backend lama mengabaikannya)."""
+    result["mlIntent"] = ml.get("intent") if ml.get("success") else None
+    result["confidence"] = ml.get("confidence") if ml.get("success") else None
+    result["route"] = route
+    result.update(extra)
+    return result
+
+
+def _rag_extractive_reply(chunks: List[Dict[str, Any]], channel: str) -> str:
+    """Jawaban tanpa LLM: kutip potongan SOP paling relevan (maks ~700 karakter, dipotong di batas baris)."""
+    best = chunks[0]
+    body = best["content"].split("\n", 1)[1] if "\n" in best["content"] else best["content"]
+    body = body.strip()
+    if len(body) > 700:
+        cut = body[:700].rsplit("\n", 1)[0]
+        body = (cut or body[:700]).rstrip() + " …"
+    title = f"*{best['section']}*" if str(channel).upper() == "WHATSAPP" else f"**{best['section']}**"
+    tail = "" if str(channel).upper() == "WHATSAPP" else "\n\nDetail lengkap ada di [Halaman FAQ](/faq)."
+    return f"Berikut info dari panduan resmi Codeva — {title}:\n\n{body}{tail}"
+
+
+async def _answer_from_knowledge(
+    session_id: str, message: str, ml: Dict[str, Any], route: str, channel: str, allow_clarify: bool
+) -> Dict[str, Any]:
+    """Alur pertanyaan informasi: RAG + LLM -> FAQ database -> kutipan SOP (RAG) -> kata kunci -> klarifikasi."""
+    ml_label = ml.get("intent") if ml.get("success") else None
+    llm_result = await try_llm_call(session_id, message, classified_intent=ml_label, channel=channel)
+    if llm_result:
+        return _with_meta(llm_result, ml, route, llmUsed=True, degraded=False)
+
+    note = llm_failure_note(channel)
+    degraded = bool(note)
+
+    faq_matches = await call_internal_faq(message)
+    if faq_matches:
+        return _with_meta(
+            {
+                "reply": (
+                    f"{faq_matches[0].get('answer')}\n\n"
+                    "Ingin tahu lebih banyak? Silakan kunjungi [Halaman FAQ Lengkap](/faq) atau ketik '0' jika butuh bantuan admin."
+                    f"{note}"
+                ),
+                "intent": "FAQ_ANSWER",
+                "handoffTriggered": False,
+            },
+            ml, route, llmUsed=False, degraded=degraded, source="faq_db",
+        )
+
+    chunks = rag_engine.retrieve(message, top_k=settings.RAG_TOP_K, min_similarity=settings.RAG_MIN_SIMILARITY)
+    if chunks:
+        return _with_meta(
+            {
+                "reply": _rag_extractive_reply(chunks, channel) + note,
+                "intent": "FAQ_ANSWER",
+                "handoffTriggered": False,
+            },
+            ml, route, llmUsed=False, degraded=degraded, source="rag_sop",
+            retrieval={"mode": rag_engine.retrieval_mode,
+                       "chunks": [{"section": c["section"], "score": c["similarity_score"]} for c in chunks]},
+        )
+
+    conf = float(ml.get("confidence") or 0.0) if ml.get("success") else 0.0
+    min_matches = 1 if (route == "model_unavailable" or conf >= 0.80) else 2
+    kb_answer = find_knowledge_answer(message, min_matches=min_matches)
+    if kb_answer:
+        return _with_meta(
+            {
+                "reply": f"{kb_answer}\n\nInformasi panduan lengkap dapat dilihat di [Halaman FAQ](/faq).{note}",
+                "intent": "GENERAL_FAQ",
+                "handoffTriggered": False,
+            },
+            ml, route, llmUsed=False, degraded=degraded, source="keyword_kb",
+        )
+
+    return _with_meta(
+        {
+            "reply": (
+                "Hmm, aku belum yakin maksud pertanyaanmu. Aku bisa bantu:\n"
+                "1. Mengecek ketersediaan & jadwal teknisi di [Kalender Ketersediaan](/calendar)\n"
+                "2. Melacak status servis (sebutkan nomor tiket/nota seperti `TKT-7B29E1`, `BKG-...`, atau `SRV-2026-0042`)\n"
+                "3. Menjawab pertanyaan seputar tarif, garansi, dan SOP di [Halaman FAQ](/faq)\n\n"
+                "Boleh diulang dengan kalimat lain, atau ketik **'0'** untuk terhubung dengan staf kami."
+                f"{note}"
+            ),
+            "intent": "LOW_CONFIDENCE" if allow_clarify else "OUT_OF_SCOPE",
+            "handoffTriggered": False,
+        },
+        ml, route, llmUsed=False, degraded=degraded, source="clarification",
+    )
+
+
+def _complaint_reply(channel: str, sentiment: Dict[str, Any]) -> Dict[str, Any]:
+    # handoffTriggered menyambungkan obrolan ke admin, tetapi TIDAK membuat tiket komplain di backend.
+    head = (
+        "Mohon maaf banget atas ketidaknyamanan yang kamu alami 🙏 Obrolan ini kami sambungkan ke staf admin "
+        "Codeva. Mohon tunggu balasan admin di sini ya.\n\n"
+    )
+    if str(channel or "WEBCHAT").upper() == "WHATSAPP":
+        form = "Supaya tercatat sebagai tiket, isi juga menu *Klaim Garansi & Keluhan* di portal Codeva ServiceHub. "
+    else:
+        form = "Supaya tercatat sebagai tiket, isi juga [Formulir Keluhan](/complaints). "
+    reply = head + form + "Tiket komplain ditindaklanjuti maksimal 1x24 jam kerja."
+    return {"reply": reply, "intent": "COMPLAINT", "handoffTriggered": True}
+
+
+# 15. Keluhan soal GEJALA perangkat ("laptop saya lemot") berbeda dengan komplain soal LAYANAN.
+_SYMPTOM_PATTERN = re.compile(
+    r"\b(?:lemot|lambat|nge-?lag|lag|nge-?hang|hang|panas|overheat|bising|berisik|mati|restart|"
+    r"blue ?screen|blank|bergaris|kedip|boros|drop|error|rusak|retak|pecah)\b"
+)
+# Bila salah satu muncul, tetap dianggap komplain (sengaja longgar: lebih baik salah ke admin).
+_SERVICE_COMPLAINT_PATTERN = re.compile(
+    r"\b(?:servis|service|diservis|di servis|servisan|nya servis|kemarin|kemaren|kmrn|abis|habis|setelah|sesudah|"
+    r"sejak|masih|lagi|lg|balik|kok|malah|jadi|jd|tambah|makin|belum|blm|tidak|nggak|gak|ga|"
+    r"kecewa|komplain|keluhan|parah|jelek|buruk|kesal|kesel|marah|rugi|refund|tanggung jawab|"
+    r"garansi|klaim|teknisi|admin|pelayanan|bayar|diganti|dibenerin|diperbaiki)\b"
+)
+
+
+def is_symptom_only(lower_msg: str) -> bool:
+    return bool(_SYMPTOM_PATTERN.search(lower_msg)) and not _SERVICE_COMPLAINT_PATTERN.search(lower_msg)
+
+
+def _symptom_reply() -> Dict[str, Any]:
+    return {
+        "reply": (
+            "Kendala seperti itu bisa kami periksa. Pengecekan di meja servis **gratis** jika perbaikan dilanjutkan "
+            "(kalau dibatalkan setelah unit dibongkar, biaya diagnosa Rp35.000).\n\n"
+            "Kamu bisa booking di [Kalender Ketersediaan](/calendar). Kalau kendalanya muncul setelah servis di "
+            "Codeva, ketik '0' supaya disambungkan ke admin."
+        ),
+        "intent": "FAQ_ANSWER",
+        "handoffTriggered": False,
+    }
+
+
 async def _run_customer_query_core(session_id: str, message: str, channel: str = "WEBCHAT") -> Dict[str, Any]:
-    """Memproses pesan pelanggan:
-    1. Tangani sapaan singkat & ucapan terima kasih dengan ramah.
-    2. Cek pemicu eksplisit eskalasi staf admin manusia ('0', 'admin', dll).
-    3. Cek apakah ada nomor tanda terima servis (format: SRV-YYYY-XXXX).
-    4. Coba panggil LLM jika API key terkonfigurasi.
-    5. Jika LLM tidak ada / gagal / dinonaktifkan: jalankan engine berbasis fakta & tool internal database.
+    """Memproses pesan pelanggan. Model intent buatan AE MENGARAHKAN alur:
+
+    0. Validasi input (kosong / terlalu panjang).
+    1. Sapaan & ucapan terima kasih (aturan singkat, tanpa model).
+    2. Permintaan eksplisit bicara dengan admin ('0', 'admin', ...) -> handoff. (Tidak ada kelas handoff
+       di model, jadi ini aturan eksplisit.)
+    3. Klasifikasi intent (model ML) -> route:
+         service_status           -> lookup nomor tiket (TKT-/BKG-/SRV-) atau minta nomornya
+         technician_availability  -> cek ketersediaan teknisi di database
+         service_information      -> RAG (ChromaDB) + LLM, dengan fallback bertingkat
+         complaint                -> empati + diteruskan ke admin (handoff) + sentimen
+                                     (kecuali hanya menyebut gejala perangkat -> symptom_inquiry, tanpa handoff)
+         other                    -> tolak sopan (di luar konteks usaha)
+         confidence < ambang      -> RAG/LLM dengan prompt yang menolak di luar konteks, atau klarifikasi
+         model tidak tersedia     -> mode degradasi: aturan kata kunci lama
+    Nomor tiket yang tertulis jelas di pesan selalu didahulukan (deterministik).
     """
+    invalid = _invalid_input_reply(message)
+    if invalid:
+        return invalid
+
     cleaned_msg = message.strip()
     lower_msg = cleaned_msg.lower()
+    is_wa = str(channel or "WEBCHAT").upper() == "WHATSAPP"
 
-    # 0. Tangani sapaan singkat / ping / terima kasih sebelum klasifikasi ML
     greeting_match = match_greeting_or_thanks(lower_msg, channel=channel)
     if greeting_match:
         return greeting_match
 
-    # 1. Pemicu Handoff Admin Manusia (harus eksplisit agar chat biasa tidak mengunci AI)
     if is_explicit_handoff_request(lower_msg):
-        if str(channel or "WEBCHAT").upper() == "WHATSAPP":
+        if is_wa:
             handoff_reply = (
                 "Tentu, obrolan ini langsung kami sambungkan ke antrean staf admin Codeva ya. "
                 "Mohon tunggu sebentar, rekan kami akan segera membalas di sini.\n\n"
@@ -363,19 +764,13 @@ async def _run_customer_query_core(session_id: str, message: str, channel: str =
                 "Tentu, permintaan kamu sudah kami terima! Obrolan ini langsung kami sambungkan ke staf admin Codeva ya. "
                 "Mohon tunggu sebentar, rekan kami akan segera membalas di sini."
             )
-        return {
-            "reply": handoff_reply,
-            "intent": "HUMAN_HANDOFF",
-            "handoffTriggered": True,
-        }
+        return {"reply": handoff_reply, "intent": "HUMAN_HANDOFF", "handoffTriggered": True}
 
-    # 2. Evaluasi Model Machine Learning Klasifikasi Intent (untuk konteks LLM/analitik, bukan kunci handover)
-    ml_intent = "GENERAL_FAQ"
-    intent_eval = model_manager.predict_intent(cleaned_msg)
-    if intent_eval.get("success"):
-        ml_intent = intent_eval.get("intent", "GENERAL_FAQ")
+    # --- Klasifikasi intent (model ML)
+    ml = model_manager.predict_intent(cleaned_msg)
+    route = _decide_route(ml)
 
-    # 2. Cek nomor tanda terima servis (SRV-..., TKT-..., atau BKG-...)
+    # --- Nomor tiket eksplisit (SRV-..., TKT-..., BKG-...) -> lookup status
     match_srv = re.search(
         r"\b(?:SRV-\d{4}-[\dA-Z-]+|TKT-[A-Z0-9]{4,12}|BKG-\d{8}-\d{4})\b",
         cleaned_msg,
@@ -402,192 +797,68 @@ async def _run_customer_query_core(session_id: str, message: str, channel: str =
                 f"• Catatan teknisi: {data.get('technicianNotes', 'Belum ada catatan tambahan')}\n\n"
                 f"Kamu juga bisa melihat linimasa pengerjaan lengkap di menu [Lacak Servis](/tracking)."
             )
-            return {
-                "reply": reply_text,
-                "intent": "TRACKING",
-                "handoffTriggered": False,
-            }
-        else:
-            return {
+            return _with_meta({"reply": reply_text, "intent": "TRACKING", "handoffTriggered": False}, ml, "ticket_code")
+        return _with_meta(
+            {
                 "reply": f"Nomor nota **{service_number}** belum tercatat di sistem kami. Mohon pastikan kembali nomor tanda terima sesuai yang tertera pada lembar nota atau hubungi admin dengan ketik '0'.",
                 "intent": "TRACKING",
                 "handoffTriggered": False,
-            }
-
-    # 2.5. AI Forecasting Konsumen & Rekomendasi Siklus Perawatan Laptop
-    forecasting_triggers = [
-        "forecast", "prediksi", "ramalan", "waktu terbaik", "paling sepi", "kapan sepi",
-        "kapan harus ganti thermal paste", "kapan harus repasta", "siklus perawatan",
-        "rekomendasi perawatan", "beban antrean", "estimasi pengerjaan", "durasi servis",
-        "ramai jam berapa", "kapan toko sepi", "kapan waktu yang tepat"
-    ]
-    if any(k in lower_msg for k in forecasting_triggers):
-        forecast_reply = (
-            "✨ **AI Consumer Forecast & Rekomendasi Perawatan Codeva** ✨\n\n"
-            "📊 **Prediksi Kepadatan & Waktu Kunjungan Terbaik:**\n"
-            "• **Waktu Paling Fleksibel (Low Traffic):** Hari **Selasa s/d Kamis** pukul **10:00 - 14:00 WIB** (rata-rata antrean sangat cepat, ~15 menit).\n"
-            "• **Waktu Padat (Peak Hours):** Hari **Jumat sore & Sabtu** terjadi lonjakan reservasi ~35-40% (outlet buka Senin–Sabtu 10:00–22:00 WIB, Minggu tutup).\n\n"
-            "🛠️ **Rekomendasi Siklus Perawatan Optimal:**\n"
-            "• **Laptop Office / Harian:** Pembersihan debu & repasta tiap **6 - 9 bulan** sekali.\n"
-            "• **Laptop Gaming / Render / Coding:** Pembersihan & repasta tiap **4 - 6 bulan** sekali atau jika suhu idle sudah tembus >55°C.\n\n"
-            "⏱️ **Estimasi Durasi Pengerjaan:**\n"
-            "• *Deep Clean + Repasta Standar/Premium:* 45 - 90 menit (bisa ditunggu di workshop).\n"
-            "• *Diagnostik Motherboard/Pergantian Komponen:* 1 - 3 hari kerja dengan update live di tracking.\n\n"
-            "Kamu bisa langsung mengamankan slot kunjungan bebas antre di [Kalender Ketersediaan](/calendar) atau ketik '0' untuk berkonsultasi langsung dengan admin."
+            },
+            ml, "ticket_code",
         )
-        return {
-            "reply": forecast_reply,
-            "intent": "CONSUMER_FORECAST",
-            "handoffTriggered": False,
-        }
 
-    # 3. Cek pertanyaan ketersediaan / jadwal teknisi / booking
-    availability_triggers = [
-        "jadwal", "booking", "reservasi", "kosong", "tersedia", "ketersediaan",
-        "teknisi", "kapan bisa datang", "bisa servis", "bisa datang", "jam buka",
-        "hari ini bisa", "besok bisa", "lusa", "antre", "antrian"
-    ]
-    if any(k in lower_msg for k in availability_triggers):
-        # Tentukan target tanggal
-        target_date = get_jakarta_date_offset(1) # Default besok
-        date_label = "besok"
+    # --- Routing berdasarkan intent
+    if route == "technician_availability":
+        return _with_meta(await _availability_reply(lower_msg), ml, route)
 
-        day_map = {
-            "senin": 1,
-            "selasa": 2,
-            "rabu": 3,
-            "kamis": 4,
-            "jumat": 5,
-            "sabtu": 6,
-            "minggu": 0,
-        }
-
-        if "hari ini" in lower_msg:
-            target_date = get_jakarta_date_offset(0)
-            date_label = "hari ini"
-        elif "lusa" in lower_msg:
-            target_date = get_jakarta_date_offset(2)
-            date_label = "lusa"
-        elif "besok" in lower_msg:
-            target_date = get_jakarta_date_offset(1)
-            date_label = "besok"
-        else:
-            found_day = False
-            now_wib = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
-            current_dow = (now_wib.weekday() + 1) % 7  # 0=Minggu, 1=Senin, ..., 6=Sabtu
-            for day_name, target_dow in day_map.items():
-                if day_name in lower_msg:
-                    offset = (target_dow - current_dow) % 7
-                    if offset == 0:
-                        offset = 7  # Hari yang sama di minggu depan jika tidak sebut hari ini
-                    target_date = get_jakarta_date_offset(offset)
-                    date_label = f"hari {day_name.capitalize()}"
-                    found_day = True
-                    break
-            if not found_day:
-                target_date = get_jakarta_date_offset(1)
-                date_label = "besok"
-
-        avail_data = await call_internal_availability(target_date)
-        if avail_data:
-            if avail_data.get("isClosed"):
-                return {
-                    "reply": (
-                        f"Untuk tanggal **{target_date}** ({date_label}), outlet servis kami sedang libur atau tidak ada jadwal teknisi bertugas.\n\n"
-                        f"Silakan periksa tanggal aktif lainnya langsung di [Kalender Ketersediaan](/calendar) untuk memilih jadwal yang cocok ya!"
-                    ),
-                    "intent": "AVAILABILITY",
-                    "handoffTriggered": False,
-                }
-
-            slots = avail_data.get("slots", [])
-            active_techs = avail_data.get("totalActiveTechnicians", 0)
-            scheduled_blocks = avail_data.get("scheduledBlocks", [])
-            op_hours = avail_data.get("operatingHours") or {}
-            open_time = op_hours.get("openTime") or "10:00"
-            close_time = op_hours.get("closeTime") or "22:00"
-
-            if scheduled_blocks:
-                busy_lines = "\n".join(
-                    f"• **{b.get('startTime')} – {b.get('endTime')} WIB** ({b.get('technicianName', 'Teknisi')})"
-                    for b in scheduled_blocks[:8]
-                )
-                return {
-                    "reply": (
-                        f"Untuk {date_label} (**{target_date}**), outlet buka **{open_time} – {close_time} WIB** dengan **{active_techs} teknisi bertugas**.\n\n"
-                        f"Jadwal yang sudah terisi:\n{busy_lines}\n\n"
-                        f"Di luar jam tersebut (atau teknisi lain yang masih kosong), kamu bebas datang atau langsung booking di [Jadwal & Booking Servis](/calendar)."
-                    ),
-                    "intent": "AVAILABILITY",
-                    "handoffTriggered": False,
-                }
-            elif len(slots) > 0:
-                return {
-                    "reply": (
-                        f"Kabar baik! Untuk {date_label} (**{target_date}**), **belum ada jadwal terisi** (jam **{open_time} – {close_time} WIB** masih kosong semua dengan **{active_techs} teknisi bertugas**).\n\n"
-                        f"Kamu bisa bebas memilih jam kedatangan dan booking langsung di [Jadwal & Booking Servis](/calendar)."
-                    ),
-                    "intent": "AVAILABILITY",
-                    "handoffTriggered": False,
-                }
-            else:
-                return {
-                    "reply": (
-                        f"Untuk tanggal {target_date} ({date_label}), seluruh slot teknisi kami sudah terisi penuh.\n\n"
-                        f"Kamu tetap bisa memilih hari lain atau mencari jadwal alternatif di [Kalender Ketersediaan](/calendar)."
-                    ),
-                    "intent": "AVAILABILITY",
-                    "handoffTriggered": False,
-                }
-        else:
-            return {
+    if route == "service_status":
+        return _with_meta(
+            {
                 "reply": (
-                    "Kamu bisa mengecek jadwal teknisi yang masih tersedia dan langsung melakukan reservasi melalui "
-                    "halaman resmi [Kalender Ketersediaan](/calendar). Di sana kamu dapat melihat kapasitas jam kerja dan memilih slot yang kamu inginkan."
+                    "Untuk cek status servis, kirim nomor tiket/nota kamu ya (formatnya `TKT-...`, `BKG-...`, atau `SRV-...`). "
+                    "Kamu juga bisa melacaknya langsung di menu [Lacak Servis](/tracking)."
+                    if not is_wa else
+                    "Untuk cek status servis, kirim nomor tiket/nota kamu ya (formatnya `TKT-...`, `BKG-...`, atau `SRV-...`)."
                 ),
-                "intent": "AVAILABILITY",
+                "intent": "TRACKING",
                 "handoffTriggered": False,
-            }
+            },
+            ml, route,
+        )
 
-    # 4. Coba panggil LLM jika API key tersedia
-    llm_result = await try_llm_call(session_id, cleaned_msg, classified_intent=ml_intent, channel=channel)
-    if llm_result:
-        return llm_result
+    if route == "complaint" and is_symptom_only(lower_msg):
+        return _with_meta(_symptom_reply(), ml, "symptom_inquiry", llmUsed=False)
 
-    # 5. Cari jawaban di Basis Pengetahuan FAQ Database
-    faq_matches = await call_internal_faq(cleaned_msg)
-    if faq_matches and len(faq_matches) > 0:
-        best_faq = faq_matches[0]
-        return {
-            "reply": (
-                f"{best_faq.get('answer')}\n\n"
-                f"Ingin tahu lebih banyak? Silakan kunjungi [Halaman FAQ Lengkap](/faq) atau ketik '0' jika butuh bantuan admin."
-            ),
-            "intent": "FAQ_ANSWER",
-            "handoffTriggered": False,
-        }
+    if route == "complaint":
+        senti = model_manager.predict_sentiment(cleaned_msg)
+        res = _complaint_reply(channel, senti)
+        extra = {"sentiment": senti.get("sentiment"), "sentimentConfidence": senti.get("confidence")} \
+            if senti.get("success") else {}
+        return _with_meta(res, ml, route, **extra)
 
-    # 6. Fallback ke SOP statis lokal (knowledge.py)
-    kb_answer = find_knowledge_answer(cleaned_msg)
-    if kb_answer:
-        return {
-            "reply": f"{kb_answer}\n\nInformasi panduan lengkap dapat dilihat di [Halaman FAQ](/faq).",
-            "intent": "GENERAL_FAQ",
-            "handoffTriggered": False,
-        }
+    if route == "other":
+        return _with_meta(
+            {"reply": OUT_OF_SCOPE_REPLY_WA if is_wa else OUT_OF_SCOPE_REPLY_WEB,
+             "intent": "OUT_OF_SCOPE", "handoffTriggered": False},
+            ml, route, llmUsed=False,
+        )
 
-    # 7. Fallback Ramah Santun Terstruktur jika di luar pemahaman
-    return {
-        "reply": (
-            "Halo! Saya asisten virtual Codeva ServiceHub. Saya dapat membantu kamu:\n"
-            "1. Mengecek ketersediaan & jadwal teknisi di [Kalender Ketersediaan](/calendar)\n"
-            "2. Melacak status pengerjaan servis (sebutkan nomor tiket/nota seperti `TKT-7B29E1`, `BKG-...`, atau `SRV-2026-0042`)\n"
-            "3. Menjawab pertanyaan seputar tarif, garansi, dan SOP di [Halaman FAQ](/faq)\n\n"
-            "Jika kamu ingin terhubung langsung dengan tim staf kami, silakan ketik **'0'** ya!"
-        ),
-        "intent": "OUT_OF_SCOPE",
-        "handoffTriggered": False,
-    }
+    # --- Mode degradasi tanpa model: aturan kata kunci lama (forecast & ketersediaan)
+    if route == "model_unavailable":
+        forecast = _maybe_forecast_reply(lower_msg)
+        if forecast:
+            return _with_meta(forecast, ml, route, degraded=True)
+        if any(k in lower_msg for k in AVAILABILITY_TRIGGERS):
+            return _with_meta(await _availability_reply(lower_msg), ml, route, degraded=True)
+
+    # --- Pertanyaan informasi / confidence rendah / model tidak tersedia
+    if route == "service_information":
+        forecast = _maybe_forecast_reply(lower_msg)
+        if forecast:
+            return _with_meta(forecast, ml, route)
+    return await _answer_from_knowledge(
+        session_id, cleaned_msg, ml, route, channel, allow_clarify=(route != "service_information")
+    )
 
 
 def _to_json_schema_type(schema: Any) -> Any:
@@ -672,9 +943,11 @@ async def run_shop_assistant_chat(
             "messages": openai_messages,
             "temperature": 0.2,
             "max_tokens": 1200,
-            "reasoning": {"effort": "none"},
             "stream": False,
         }
+        # Field "reasoning" bukan bagian API OpenAI standar; Gemini menolaknya (400), jadi hanya dikirim ke provider lain.
+        if "googleapis.com" not in str(base_url):
+            payload["reasoning"] = {"effort": "none"}
         if openai_tools:
             payload["tools"] = openai_tools
             payload["tool_choice"] = "auto"

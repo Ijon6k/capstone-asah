@@ -1,0 +1,87 @@
+{
+  "n_test": 25,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "macro_f1_ci95_bootstrap": [
+    1.0,
+    1.0
+  ],
+  "per_class": {
+    "service_status": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "service_information": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "technician_availability": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "complaint": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "other": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    }
+  },
+  "confusion_matrix_labels": [
+    "service_status",
+    "service_information",
+    "technician_availability",
+    "complaint",
+    "other"
+  ],
+  "confusion_matrix": [
+    [
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
+  ],
+  "catatan": "Test set (25 baris) sudah pernah dilihat pada eksperimen awal dan pada training model v2.0; ini pemakaian ke-3. Model final dipilih lewat CV pada data train; hasil test di sini hanya indikatif karena n kecil dan test sudah pernah dilihat.",
+  "salah_prediksi": []
+}

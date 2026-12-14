@@ -1,0 +1,32 @@
+grup,pertanyaan,diharapkan,top1_bagian,top1_skor,top1_benar
+dalam_konteks,Biaya ganti keyboard laptop berapa ya?,3.2,3.2 Biaya Jasa Komponen Keras (Hardware),0.6587,True
+dalam_konteks,Garansi servis berlaku berapa lama?,4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.6883,True
+dalam_konteks,Toko buka sampai jam berapa sih?,1.2,1.2 Jam Operasional Layanan,0.5353,True
+dalam_konteks,Apakah bisa bayar pakai QRIS?,3.3,3.3 Metode Pembayaran yang Diterima,0.5126,True
+dalam_konteks,Besok ada teknisi yang kosong jam 3 sore?,5. Prosedur,1.2 Jam Operasional Layanan,0.5143,False
+dalam_konteks,"Servisnya lama banget, saya kecewa",6. Penanganan,1.2 Jam Operasional Layanan,0.2982,False
+dalam_konteks,Bisa upgrade RAM sekalian nggak?,3.2,3.2 Biaya Jasa Komponen Keras (Hardware),0.2957,True
+dalam_konteks,Kalau laptop mati total masih bisa diperbaiki?,3.2,3.2 Biaya Jasa Komponen Keras (Hardware),0.4097,True
+dalam_konteks,Alamat tokonya di mana?,1.1,1.1 Identitas Bisnis,0.3149,True
+dalam_konteks,Ada garansi untuk baterai baru?,4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.2906,True
+dalam_konteks,Berapa biaya ganti thermal paste?,3.1,3.1 Biaya Jasa Perawatan & Software,0.476,True
+dalam_konteks,Data saya aman nggak kalau servis di sini?,7. Keamanan,7. Keamanan Privasi & Data Pribadi Pelanggan,0.5721,True
+gaul_typo,bang kemarin gue servis termal paste ntu gransinya brp lama ya,4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.4832,True
+gaul_typo,min garansi servis brp lama ya,4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.6951,True
+gaul_typo,gransinya brp lama bang,4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.5774,True
+gaul_typo,"kmrn gue servis keyboard, garansinya sampe kapan ya?",4. Kebijakan Garansi,4. Kebijakan Garansi & Klaim Kerusakan Ulang,0.4103,True
+gaul_typo,toko buka jam brp aja min,1.2,1.2 Jam Operasional Layanan,0.5332,True
+gaul_typo,bisa bayar pake gopay atau ovo ga?,3.3,3.3 Metode Pembayaran yang Diterima,0.2427,True
+gaul_typo,ongkos servis lcd berapaan ya kak,3.2,3.2 Biaya Jasa Komponen Keras (Hardware),0.5498,True
+gaul_typo,biaya ganti thermal paste brp sih bang,3.1,3.1 Biaya Jasa Perawatan & Software,0.5187,True
+di_luar_konteks,Siapa presiden Indonesia sekarang?,,,0.0,
+di_luar_konteks,Gimana cara bikin sambal yang awet disimpan lama?,,7. Keamanan Privasi & Data Pribadi Pelanggan,0.2098,
+di_luar_konteks,Bantu aku ngerjain PR matematika tentang integral dong,,,0.0,
+di_luar_konteks,Rekomendasi film Korea yang bagus apa?,,,0.0,
+di_luar_konteks,Tolong buatkan kode Python untuk kalkulator sederhana,,,0.0,
+di_luar_konteks,Berapa kurs dolar hari ini?,,3. Kebijakan Tarif & Estimasi Biaya Servis,0.306,
+di_luar_konteks,Cara menurunkan berat badan dalam seminggu?,,1.2 Jam Operasional Layanan,0.2317,
+di_luar_konteks,Ceritakan lelucon yang lucu dong,,,0.0,
+di_luar_konteks,Besok cuaca di Bandung hujan nggak?,,1.2 Jam Operasional Layanan,0.2713,
+di_luar_konteks,Berapa harga iPhone 15 sekarang?,,3.1 Biaya Jasa Perawatan & Software,0.2876,
+di_luar_konteks,resep nasi goreng,,,0.0,
