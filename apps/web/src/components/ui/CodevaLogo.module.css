@@ -1,0 +1,37 @@
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+.wordmark {
+  /* Frame the 616 × 248 artwork area within the original 800 × 800 PNG. */
+  --artwork: url("/codeva.png") 50.54% 47.28% / 129.87% 322.58% no-repeat;
+  width: 100%;
+  aspect-ratio: 616 / 248;
+  background: var(--artwork) #047857;
+  background-blend-mode: multiply;
+  -webkit-mask: var(--artwork);
+  mask: var(--artwork);
+}
+
+:global([data-mantine-color-scheme="dark"]) .wordmark {
+  background-color: white;
+}
+
+.subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+@media (forced-colors: active) {
+  .wordmark {
+    background: LinkText;
+    forced-color-adjust: none;
+  }
+}
