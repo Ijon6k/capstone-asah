@@ -24,8 +24,6 @@ export function SiteHeader() {
   const navLinks = [
     { label: "Beranda", href: "/" },
     { label: "Layanan", href: "/#layanan" },
-    { label: "Booking Servis", href: "/calendar" },
-    { label: "Lacak Servis", href: "/tracking" },
     { label: "FAQ", href: "/faq" },
     { label: "Klaim Garansi", href: "/complaints" },
   ];
@@ -66,125 +64,101 @@ export function SiteHeader() {
                 Buka: Sen–Sab 10.00 - 22.00 WIB
               </Badge>
             </Group>
-            <Group gap="md">
-              {outletPhone && (
-                <Text span size="xs" c="dimmed" visibleFrom="md">
-                  Kontak: {outletPhone}
-                </Text>
-              )}
-              <Link
-                href="/admin/login"
-                style={{
-                  fontSize: "12px",
-                  color: "var(--brand-green)",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                Portal Staf
-              </Link>
-            </Group>
+            {outletPhone && (
+              <Text span size="xs" c="dimmed" visibleFrom="md">
+                Kontak: {outletPhone}
+              </Text>
+            )}
           </Group>
         </Container>
       </Box>
 
-      {/* Main Navbar */}
-      <Box
-        style={{
-          backgroundColor: "var(--surface-card)",
-          borderBottom: "1px solid var(--border-subtle)",
-          transition: "background-color 150ms ease, border-color 150ms ease",
-        }}
-        py={12}
-      >
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <Container size="lg">
-          <Group justify="space-between">
-            {/* Brand Logo */}
-            <CodevaLogo size="md" />
+          <div className="flex min-h-[64px] items-center justify-between gap-2 lg:min-h-[70px]">
+            <div className="hidden sm:block">
+              <CodevaLogo size="md" />
+            </div>
+            <div className="sm:hidden">
+              <CodevaLogo size="sm" withSubtitle={false} />
+            </div>
 
-            {/* Desktop Navigation Links */}
-            <Group gap={4} visibleFrom="md">
-              {navLinks.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    style={{
-                      textDecoration: "none",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                      fontSize: 13,
-                      fontWeight: active ? 600 : 500,
-                      color: active ? "var(--brand-green)" : "var(--text-secondary)",
-                      backgroundColor: active ? "var(--brand-green-tint)" : "transparent",
-                      transition: "all 120ms ease",
-                    }}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-              <Link
-                href="/chat"
-                style={{
-                  textDecoration: "none",
-                  padding: "6px 12px",
-                  borderRadius: 6,
-                  fontSize: 13,
-                  fontWeight: pathname === "/chat" ? 600 : 500,
-                  color: pathname === "/chat" ? "var(--brand-green)" : "var(--text-secondary)",
-                  backgroundColor: pathname === "/chat" ? "var(--brand-green-tint)" : "transparent",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 5,
-                  transition: "all 120ms ease",
-                }}
-              >
-                <MessageSquare size={14} />
-                <span>Tanya AI</span>
-              </Link>
-            </Group>
+            <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-[color:var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] aria-[current=page]:bg-[var(--brand-green-tint)] aria-[current=page]:font-semibold aria-[current=page]:text-[color:var(--brand-green-hover)] xl:px-3"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
 
-            {/* Desktop Actions + Theme Toggle */}
-            <Group gap="xs">
-              <ThemeToggle size="md" />
-
-              <Group gap="xs" visibleFrom="sm">
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden sm:block">
+                <ThemeToggle size="md" />
+              </div>
+              <div className="hidden lg:block">
                 <Button
                   component={Link}
                   href="/tracking"
-                  variant="subtle"
-                  color="gray"
-                  size="xs"
-                  leftSection={<Search size={14} />}
+                  variant={pathname === "/tracking" ? "light" : "outline"}
+                  color="codeva"
+                  size="sm"
+                  px="sm"
+                  leftSection={<Search size={15} />}
                 >
                   Lacak Servis
                 </Button>
-                <Button
-                  component={Link}
-                  href="/calendar"
-                  variant="filled"
-                  color="codeva"
-                  size="xs"
-                  leftSection={<Calendar size={14} />}
-                >
-                  Booking Servis
-                </Button>
-              </Group>
-
-              {/* Mobile Hamburger */}
-              <Burger opened={opened} onClick={() => setOpened((o) => !o)} hiddenFrom="md" size="sm" />
-            </Group>
-          </Group>
+              </div>
+              <Button
+                component={Link}
+                href="/calendar"
+                color="codeva"
+                size="sm"
+                px="sm"
+                aria-label="Booking Servis"
+              >
+                <Calendar size={15} className="hidden sm:mr-2 sm:block" />
+                <span className="hidden min-[360px]:inline">
+                  Booking<span className="hidden sm:inline"> Servis</span>
+                </span>
+                <Calendar size={16} className="min-[360px]:hidden" />
+              </Button>
+              <div className="lg:hidden">
+                <Burger
+                  opened={opened}
+                  onClick={() => setOpened(true)}
+                  aria-label="Buka menu"
+                  aria-expanded={opened}
+                  size="sm"
+                />
+              </div>
+            </div>
+          </div>
         </Container>
-      </Box>
+      </div>
+
+      {pathname !== "/chat" && !pathname.startsWith("/admin") && (
+        <Link
+          href="/chat"
+          aria-label="Tanya AI"
+          className="fixed right-4 flex h-12 items-center gap-2 rounded-full bg-emerald-700 px-4 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-emerald-800 sm:right-6"
+          style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+        >
+          <MessageSquare size={18} />
+          <span className="hidden sm:inline">Tanya AI</span>
+        </Link>
+      )}
 
       {/* Mobile Drawer */}
       <Drawer
         opened={opened}
         onClose={() => setOpened(false)}
         title={<CodevaLogo size="sm" withSubtitle={false} />}
+        closeButtonProps={{ "aria-label": "Tutup menu" }}
         padding="md"
         size="xs"
         styles={{
@@ -211,17 +185,10 @@ export function SiteHeader() {
               {link.label}
             </Button>
           ))}
-          <Button
-            component={Link}
-            href="/chat"
-            variant={pathname === "/chat" ? "light" : "subtle"}
-            color="codeva"
-            justify="flex-start"
-            leftSection={<MessageSquare size={16} />}
-            onClick={() => setOpened(false)}
-          >
-            Tanya AI
-          </Button>
+          <div className="flex items-center justify-between px-4 sm:hidden">
+            <Text size="sm">Tema</Text>
+            <ThemeToggle size="md" />
+          </div>
 
           <Box mt="md" pt="md" style={{ borderTop: "1px solid var(--border-subtle)" }}>
             <Stack gap="xs">
@@ -244,7 +211,7 @@ export function SiteHeader() {
                 leftSection={<Search size={16} />}
                 onClick={() => setOpened(false)}
               >
-                Lacak Nota Servis
+                Lacak Servis
               </Button>
             </Stack>
           </Box>

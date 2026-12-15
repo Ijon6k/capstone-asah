@@ -140,9 +140,6 @@ export function SiteFooter() {
             <Text size="xs" c="dimmed">
               Transparansi Biaya & Kualitas Servis Terjamin
             </Text>
-            <Link href="/admin/login" style={{ color: "var(--text-muted)", textDecoration: "none" }}>
-              Staf Internal
-            </Link>
           </Group>
         </Box>
       </Container>

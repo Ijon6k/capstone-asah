@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Box,
@@ -25,7 +26,6 @@ import {
   SectionHeading,
   AppCard,
   ServiceCard,
-  SectionDivider,
 } from "../components/ui";
 
 export default function HomePage() {
@@ -36,7 +36,6 @@ export default function HomePage() {
         "Pemeriksaan menyeluruh pada motherboard, baterai, layar, dan kelistrikan laptop sebelum menentukan langkah perbaikan.",
       priceEstimate: "Rp0 saat lanjut servis",
       duration: "30 menit",
-      badge: "Pemeriksaan Cepat",
     },
     {
       title: "Deep Cleaning & Thermal Paste",
@@ -44,7 +43,6 @@ export default function HomePage() {
         "Pembersihan debu kipas pendingin, heatsink, dan penggantian pasta termal pilihan agar suhu laptop tetap stabil.",
       priceEstimate: "Rp75.000 flat",
       duration: "60 menit",
-      badge: "Perawatan Rutin",
     },
     {
       title: "Instalasi OS & Software",
@@ -52,7 +50,6 @@ export default function HomePage() {
         "Pemasangan sistem operasi Windows/Linux bersih, instalasi driver resmi produsen, dan pembersihan malware atau virus.",
       priceEstimate: "Rp100.000",
       duration: "60 menit",
-      badge: "Software",
     },
     {
       title: "Perbaikan Komponen / Motherboard",
@@ -60,7 +57,6 @@ export default function HomePage() {
         "Penanganan kerusakan IC power, reballing chipset, perbaikan jalur korsleting kena air, serta penggantian engsel atau layar.",
       priceEstimate: "Mulai Rp150.000",
       duration: "90 menit",
-      badge: "Hardware Khusus",
     },
   ];
 
@@ -95,95 +91,106 @@ export default function HomePage() {
   return (
     <Box>
       {/* 1. Hero Section: Editorial & Customer-Focused */}
-      <Box
-        style={{
-          borderBottom: "1px solid var(--border-subtle)",
-          backgroundColor: "var(--surface-elevated)",
-          transition: "background-color 150ms ease",
-        }}
-        py={{ base: 48, md: 72 }}
+      <section
+        className="relative isolate overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
       >
-        <PageContainer>
-          <Stack gap="lg" style={{ maxWidth: 740 }}>
-            <Title
-              order={1}
-              size="h1"
-              fw={800}
-              c="var(--text-primary)"
-              style={{
-                fontSize: "clamp(2.1rem, 4vw, 3.1rem)",
-                lineHeight: 1.15,
-                letterSpacing: "-0.03em",
-              }}
-            >
-              Servis laptop dengan proses yang jelas.
-            </Title>
-
-            <Text size="lg" c="dimmed" lh={1.6} style={{ maxWidth: 620 }}>
-              Mulai dari pemeriksaan unit hingga estimasi biaya, Anda mengetahui rincian tindakan dan harga sebelum pengerjaan dimulai. Ditangani teknisi berpengalaman dengan garansi tertulis.
-            </Text>
-
-            <Group gap="sm" mt="xs">
-              <Button
-                component={Link}
-                href="/calendar"
-                size="md"
-                color="codeva"
-                leftSection={<Calendar size={18} />}
+        <PageContainer py={0}>
+          <div className="py-8 sm:py-10 lg:w-[54%] lg:py-14">
+            <Stack gap="lg">
+              <Title
+                order={1}
+                size="h1"
+                fw={800}
+                c="var(--text-primary)"
+                style={{
+                  fontSize: "clamp(2rem, 3.6vw, 2.8rem)",
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.03em",
+                }}
               >
-                Booking Servis
-              </Button>
-              <Button
-                component={Link}
-                href="#layanan"
-                size="md"
-                variant="default"
-              >
-                Lihat Layanan
-              </Button>
-              <Button
-                component={Link}
-                href="/tracking"
-                size="md"
-                variant="subtle"
-                color="gray"
-                leftSection={<Search size={16} />}
-              >
-                Lacak Status Nota
-              </Button>
-            </Group>
+                Servis laptop dengan proses yang jelas.
+              </Title>
 
-            {/* Trust points */}
-            <Group gap="xl" mt="md" style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 20 }}>
-              <Group gap={8}>
-                <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
-                <Text size="xs" fw={600} c="var(--text-primary)">
-                  Pemeriksaan Langsung di Meja
-                </Text>
+              <Text size="md" c="var(--text-secondary)" lh={1.6} style={{ maxWidth: 620 }}>
+                Mulai dari pemeriksaan unit hingga estimasi biaya, Anda mengetahui rincian tindakan dan harga sebelum pengerjaan dimulai. Ditangani teknisi berpengalaman dengan garansi tertulis.
+              </Text>
+
+              <Group gap="xs">
+                <Button
+                  component={Link}
+                  href="/calendar"
+                  size="sm"
+                  color="codeva"
+                  leftSection={<Calendar size={18} />}
+                >
+                  Booking Servis
+                </Button>
+                <Button
+                  component={Link}
+                  href="#layanan"
+                  size="sm"
+                  variant="default"
+                >
+                  Lihat Layanan
+                </Button>
+                <Button
+                  component={Link}
+                  href="/tracking"
+                  size="sm"
+                  variant="subtle"
+                  color="gray"
+                  leftSection={<Search size={16} />}
+                >
+                  Lacak Servis
+                </Button>
               </Group>
-              <Group gap={8}>
-                <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
-                <Text size="xs" fw={600} c="var(--text-primary)">
-                  Konfirmasi Biaya Sebelum Servis
-                </Text>
+
+              {/* Trust points */}
+              <Group gap="xs" style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 16 }}>
+                <Group gap={8} wrap="nowrap">
+                  <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
+                  <Text size="xs" fw={600} c="var(--text-primary)">
+                    Pemeriksaan Langsung di Meja
+                  </Text>
+                </Group>
+                <Group gap={8} wrap="nowrap">
+                  <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
+                  <Text size="xs" fw={600} c="var(--text-primary)">
+                    Konfirmasi Biaya Sebelum Servis
+                  </Text>
+                </Group>
+                <Group gap={8} wrap="nowrap">
+                  <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
+                  <Text size="xs" fw={600} c="var(--text-primary)">
+                    Garansi Tertulis 30–90 Hari
+                  </Text>
+                </Group>
               </Group>
-              <Group gap={8}>
-                <CheckCircle2 size={16} style={{ color: "var(--brand-green)" }} />
-                <Text size="xs" fw={600} c="var(--text-primary)">
-                  Garansi Tertulis 30–90 Hari
-                </Text>
-              </Group>
-            </Group>
-          </Stack>
+            </Stack>
+          </div>
         </PageContainer>
-      </Box>
+
+        <div
+          className="pointer-events-none relative -z-10 h-48 bg-emerald-800 sm:h-64 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[48%]
+            [mask-image:linear-gradient(to_bottom,transparent,black_40%)]
+            lg:[mask-image:linear-gradient(to_right,transparent_6%,black_55%)]"
+        >
+          <Image
+            src="/hero.jpg"
+            alt="Teknisi memperbaiki laptop dengan obeng"
+            fill
+            priority
+            unoptimized
+            className="object-cover object-[48%_58%] opacity-90 saturate-75 contrast-[.95]"
+          />
+        </div>
+      </section>
 
       {/* 2. Services Section */}
-      <Box id="layanan" py={{ base: 48, md: 64 }}>
-        <PageContainer>
+      <Box id="layanan" style={{ scrollMarginTop: 112 }} py={{ base: 32, md: 48 }}>
+        <PageContainer py={0}>
           <SectionHeading
-            eyebrow="Katalog Layanan"
-            title="Layanan Servis yang Tersedia di Codeva"
+            title="Layanan Servis"
             description="Kami menangani berbagai kerusakan laptop harian hingga perbaikan komponen mesin tingkat lanjut."
           />
 
@@ -195,7 +202,6 @@ export default function HomePage() {
                 description={s.description}
                 priceEstimate={s.priceEstimate}
                 duration={s.duration}
-                badge={s.badge}
                 actionHref="/calendar"
                 actionLabel="Pilih Jadwal"
               />
@@ -204,40 +210,35 @@ export default function HomePage() {
         </PageContainer>
       </Box>
 
-      <SectionDivider />
-
       {/* 3. Service Workflow: How It Works */}
-      <Box py={{ base: 48, md: 64 }} style={{ backgroundColor: "var(--bg-subtle)" }}>
-        <PageContainer>
+      <Box py={{ base: 32, md: 48 }} style={{ backgroundColor: "var(--bg-subtle)" }}>
+        <PageContainer py={0}>
           <SectionHeading
-            eyebrow="Alur Kerja"
-            title="Bagaimana Perangkatmu Ditangani"
+            title="Proses Servis"
             description="Proses pengerjaan transparan dari awal datang hingga unit kembali siap digunakan."
           />
 
           <SimpleGrid cols={{ base: 1, sm: 3, md: 5 }} spacing="md">
             {workflowSteps.map((step) => (
-              <AppCard key={step.number} p="md" style={{ display: "flex", flexDirection: "column" }}>
-                <Text fw={800} size="sm" c="codeva.6" style={{ fontFamily: "monospace" }}>
+              <Box key={step.number}>
+                <Text fw={700} size="md" c="var(--brand-green-hover)">
                   {step.number}
                 </Text>
                 <Title order={4} size="sm" fw={700} mt={6} mb={4} c="var(--text-primary)">
                   {step.title}
                 </Title>
-                <Text size="xs" c="dimmed" lh={1.5}>
+                <Text size="sm" c="var(--text-secondary)" lh={1.5}>
                   {step.description}
                 </Text>
-              </AppCard>
+              </Box>
             ))}
           </SimpleGrid>
         </PageContainer>
       </Box>
 
-      <SectionDivider />
-
       {/* 4. Transparency & Warranty Assurance */}
-      <Box py={{ base: 48, md: 64 }}>
-        <PageContainer>
+      <Box py={{ base: 32, md: 48 }}>
+        <PageContainer py={0}>
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={{ base: "xl", md: 32 }}>
             {/* Left: Price Policy */}
             <AppCard p="xl">
@@ -250,25 +251,25 @@ export default function HomePage() {
                     Transparansi Biaya & Waktu
                   </Title>
                 </Group>
-                <Text size="sm" c="dimmed" lh={1.6}>
+                <Text size="sm" c="var(--text-secondary)" lh={1.6}>
                   Kami tidak melakukan penggantian suku cadang tanpa persetujuan pemilik. Rincian biaya disampaikan tertulis sebelum pembongkaran lebih lanjut:
                 </Text>
                 <Stack gap="xs">
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Pemeriksaan Meja:</strong> Gratis apabila kamu melanjutkan perbaikan unit di Codeva.
                     </Text>
                   </Group>
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Harga Suku Cadang:</strong> Menggunakan komponen original atau OEM bergaransi dengan nota resmi.
                     </Text>
                   </Group>
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Waktu Pengerjaan:</strong> Estimasi durasi disepakati di awal agar kamu bisa mengatur aktivitasmu.
                     </Text>
                   </Group>
@@ -287,25 +288,25 @@ export default function HomePage() {
                     Jaminan Garansi Tertulis
                   </Title>
                 </Group>
-                <Text size="sm" c="dimmed" lh={1.6}>
+                <Text size="sm" c="var(--text-secondary)" lh={1.6}>
                   Setiap servis di Codeva dilindungi garansi resmi yang tercatat di sistem:
                 </Text>
                 <Stack gap="xs">
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Garansi Jasa Servis:</strong> Berlaku selama 30 hari kalender sejak unit diserahkan kembali.
                     </Text>
                   </Group>
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Garansi Suku Cadang:</strong> Perlindungan 90 hari untuk penggantian sparepart baru (baterai, layar, keyboard).
                     </Text>
                   </Group>
-                  <Group gap="xs" align="flex-start">
+                  <Group gap="xs" align="flex-start" wrap="nowrap">
                     <CheckCircle2 size={16} style={{ color: "var(--brand-green)", marginTop: 2, flexShrink: 0 }} />
-                    <Text size="xs" c="var(--text-secondary)">
+                    <Text size="sm" c="var(--text-secondary)">
                       <strong>Klaim Mudah:</strong> Cukup masukkan nomor nota servis di portal Klaim Garansi untuk pengajuan cepat.
                     </Text>
                   </Group>
@@ -322,8 +323,8 @@ export default function HomePage() {
       </Box>
 
       {/* 5. Booking CTA Banner */}
-      <Box py={{ base: 40, md: 56 }} style={{ backgroundColor: "var(--bg-subtle)", borderTop: "1px solid var(--border-subtle)" }}>
-        <PageContainer>
+      <Box py={{ base: 28, md: 40 }} style={{ backgroundColor: "var(--bg-subtle)", borderTop: "1px solid var(--border-subtle)" }}>
+        <PageContainer py={0}>
           <AppCard
             p={{ base: "lg", md: "xl" }}
             style={{
@@ -336,7 +337,7 @@ export default function HomePage() {
                 <Title order={3} size="h3" fw={700} c="var(--text-primary)">
                   Siap Memperbaiki Laptopmu?
                 </Title>
-                <Text size="sm" c="dimmed" lh={1.5}>
+                <Text size="sm" c="var(--text-secondary)" lh={1.5}>
                   Pilih tanggal dan jam kedatangan yang kamu inginkan, atau tanyakan kendala laptopmu ke asisten virtual kami.
                 </Text>
               </Stack>
