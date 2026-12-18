@@ -1,6 +1,6 @@
 # Panduan Docker Build & Push Image (`docker.io`)
 
-Folder `docker/` berisi file override untuk kebutuhan **pengembangan lokal dari source Dockerfile** dan **tuning produksi**, melengkapi `compose.yaml` di root repository yang menggunakan prebuilt images.
+Folder `docker/` berisi file override untuk kebutuhan **pengembangan lokal dari source Dockerfile** dan **tuning produksi**, melengkapi `compose.full.yaml` dan `compose.yaml` di root repository yang menggunakan prebuilt images.
 
 ---
 
@@ -8,8 +8,8 @@ Folder `docker/` berisi file override untuk kebutuhan **pengembangan lokal dari 
 
 | File | Posisi | Fungsi |
 | :--- | :--- | :--- |
-| `compose.yaml` | Root | Default production / quick demo (pull prebuilt image dari `docker.io`, webchat standar tanpa WAHA) |
-| `compose.full.yaml` | Root | **All-In-One lengkap + WAHA** dalam 1 file tunggal (ideal untuk PaaS GUI seperti Dokploy, Coolify, Portainer) |
+| `compose.full.yaml` | Root | **Rekomendasi deploy lengkap all-in-one**: 7 service termasuk WAHA dalam 1 file tunggal (cocok untuk VPS langsung, Dokploy, Coolify, Portainer) |
+| `compose.yaml` | Root | Rekomendasi versi ringan: pull prebuilt image dari `docker.io`, webchat standar tanpa WAHA |
 | `compose.waha.yaml` | Root | File modular terpisah kontainer `codeva_waha` untuk mode multi-compose (`-f compose.yaml -f compose.waha.yaml`) |
 | `docker/compose.build.yaml` | `docker/` | Override `build:` dari `Dockerfile` lokal (`apps/web`, `CodevaDashboard`, `services/api`, `services/ai`) |
 | `docker/compose.dev.yaml` | `docker/` | Override live-mount source code & expose PostgreSQL di `127.0.0.1:5432` |
@@ -37,7 +37,7 @@ podman-compose -f compose.yaml -f docker/compose.build.yaml -f compose.waha.yaml
 
 ## 3. Build & Push 4 Custom Image ke `docker.io`
 
-Untuk merilis versi baru ke Docker Hub sehingga penerima/UMKM cukup menarik image dan menjalankan `compose up -d`:
+Untuk merilis versi baru ke Docker Hub sehingga penerima/UMKM cukup menarik image dan menjalankan `docker compose -f compose.full.yaml up -d` (atau `docker compose up -d`):
 
 ```bash
 export DOCKERHUB_USER=ijon6k
@@ -74,5 +74,4 @@ Pastikan port database (`5432`), API (`4000`), dan AI (`8000`) **tidak terekspos
 podman ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
-Pada kondisi standar, hanya `codeva_proxy` (`38080`/`80`, `38443`/`443`), `codeva_internal_web` (`38081` jika belum dipindah ke subdomain `POS_DOMAIN`), dan opsional `codeva_waha` (`38085`) yang mempublikasikan port ke host.
-
+Pada kondisi standar, hanya `codeva_proxy` (`38080`/`80`, `38443`/`443`), `codeva_internal_web` (`38081` jika belum dipindah ke subdomain `POS_DOMAIN`), dan `codeva_waha` (`38085` jika memakai `compose.full.yaml` atau `compose.waha.yaml`) yang mempublikasikan port ke host.

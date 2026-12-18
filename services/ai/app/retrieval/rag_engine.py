@@ -3,9 +3,8 @@
 Komponen (checklist Gen AI - Side Quest "sistem RAG"):
   1. Chunking     : dokumen SOP (markdown) dipecah per header H2/H3.
   2. Embedding    : FastEmbed `paraphrase-multilingual-MiniLM-L12-v2` (384 dimensi, mendukung Bahasa Indonesia).
-  3. Vector DB    : ChromaDB (cosine). Default in-memory dan di-index ulang tiap service start,
+  3. Vector Store : matriks embedding NumPy (cosine, in-memory) yang di-index ulang tiap service start,
                     sehingga mengedit knowledge/sop_codeva.md cukup restart container (tanpa rebuild image).
-                    Isi CHROMA_PATH untuk penyimpanan persisten.
   4. Generation   : dilakukan di core/assistant.py (LLM API proprietary) memakai konteks hasil retrieve().
 
 Ketahanan: bila model embedding tidak dapat dimuat (mis. container offline, unduhan gagal),

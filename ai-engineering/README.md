@@ -48,7 +48,7 @@ Kamus data: kolom `text` (pesan pelanggan) dan `intent` (`service_status`, `serv
 
 Tidak ada kalimat yang sama antara data latih dan data uji (dicek setelah preprocessing).
 
-Library dan layanan: scikit-learn 1.6.1, pandas, numpy, joblib, FastAPI, ChromaDB, FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, hanya untuk embedding RAG), dan Google Gemini API untuk menyusun jawaban.
+Library dan layanan: scikit-learn 1.6.1, pandas (pelatihan), numpy, joblib, FastAPI, FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, hanya untuk embedding RAG), dan Google Gemini API untuk menyusun jawaban. RAG memakai indeks vektor NumPy cosine in-memory (tanpa ChromaDB).
 
 ## Preprocessing
 
@@ -82,7 +82,7 @@ Alasan memilih Logistic Regression huruf 3–5: skornya tertinggi, tahan typo da
 
 ## RAG
 
-ChromaDB dengan embedding MiniLM multibahasa, digabung pencarian TF-IDF (`services/ai/app/retrieval/rag_engine.py`). Kalau model embedding gagal dimuat, otomatis memakai TF-IDF saja.
+Indeks vektor NumPy cosine in-memory dengan embedding MiniLM multibahasa, digabung pencarian TF-IDF (`services/ai/app/retrieval/rag_engine.py`). Kalau model embedding gagal dimuat, otomatis memakai TF-IDF saja.
 Dari 20 pertanyaan uji, jawaban peringkat pertama benar 10/12 untuk kalimat normal dan 8/8 untuk kalimat gaul (`hasil/rag_scores_vector_hybrid.csv`).
 
 ## Uji pertanyaan di luar konteks
